@@ -1,0 +1,2772 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{eumat}
+
+\begin{document}
+\begin{eulernotebook}
+\eulerheading{Menggambar Grafik 2D dengan EMT}
+\begin{eulercomment}
+Notebook ini menjelaskan tentang cara menggambar berbagai kurva dan grafik 2D dengan
+software EMT. EMT menyediakan fungsi plot2d() untuk menggambar berbagai kurva dan grafik
+dua dimensi (2D).\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ ** Grafik Dasar (Basic Plots)
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Terdapat fungsi-fungsi grafik yang sangat mendasar. Ada koordinat layar, yang selalu
+berkisar dari 0 hingga 1024 pada setiap sumbunya, tidak peduli apakah layarnya berbentuk
+persegi atau tidak. Selain itu, ada koordinat plot, yang dapat diatur dengan setplot().
+Pemetaan di antara kedua koordinat tersebut bergantung pada jendela plot saat ini.
+Misalnya, fungsi bawaan shrinkwindow() menyisakan ruang untuk label sumbu dan judul plot.
+
+Pada contoh berikut, kita hanya menggambar beberapa garis acak dengan berbagai warna.
+Untuk rincian mengenai fungsi-fungsi ini, pelajari fungsi inti (core functions) EMT.
+\end{eulercomment}
+\begin{eulerprompt}
+>clg; // bersihkan layar
+>window(0,0,1024,1024); // gunakan seluruh area jendela
+>setplot(0,1,0,1); // atur koordinat plot
+>hold on; // mulai mode timpa (overwrite)
+>n=100; X=random(n,2); Y=random(n,2);  // ambil titik-titik acak
+>colors=rgb(random(n),random(n),random(n)); // ambil warna-warna acak
+>loop 1 to n; color(colors[#]); plot(X[#],Y[#]); end; // gambar plot
+>hold off; // akhiri mode timpa
+>insimg; // sisipkan ke notebook
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-001.png}
+\begin{eulerprompt}
+>reset;
+\end{eulerprompt}
+\begin{eulercomment}
+Grafik perlu ditahan (hold), karena perintah plot() akan membersihkan jendela plot.
+
+Untuk menghapus semua yang telah kita buat, gunakan reset().
+
+Untuk menampilkan gambar hasil plot di layar notebook, perintah plot2d() dapat diakhiri
+dengan titik dua (:). Cara lain adalah perintah plot2d() diakhiri dengan titik koma (;),
+kemudian menggunakan perintah insimg() untuk menampilkan gambar hasil plot.
+
+Sebagai contoh lain, kita menggambar sebuah plot sebagai sisipan (inset) di dalam plot
+lainnya. Hal ini dilakukan dengan mendefinisikan jendela plot yang lebih kecil. Perhatikan
+bahwa jendela ini tidak menyediakan ruang untuk label sumbu di luar area plot. Kita harus
+menambahkan sedikit margin sesuai kebutuhan. Perhatikan juga bahwa kita menyimpan dan
+memulihkan jendela penuh, serta menahan (hold) plot saat ini selama kita menggambar
+plot sisipan.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^3-x");
+>xw=200; yw=100; ww=300; hw=300;
+>ow=window();
+>window(xw,yw,xw+ww,yw+hw);
+>hold on;
+>barclear(xw-50,yw-10,ww+60,ww+60);
+>plot2d("x^4-x",grid=6):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-002.png}
+\begin{eulerprompt}
+>hold off;
+>window(ow);
+\end{eulerprompt}
+\begin{eulercomment}
+Plot dengan beberapa gambar (multiple figures) dapat dibuat dengan cara yang sama.
+Tersedia fungsi utilitas figure() untuk keperluan ini.
+
+\end{eulercomment}
+\eulersubheading{Rasio Aspek Plot (Plot Aspect)}
+\begin{eulercomment}
+Plot bawaan menggunakan jendela plot berbentuk persegi. Anda dapat mengubahnya dengan
+fungsi aspect(). Jangan lupa untuk mengatur ulang (reset) aspeknya setelah selesai. Anda
+juga dapat mengubah pengaturan bawaan ini melalui menu "Set Aspect" ke rasio aspek
+tertentu atau ke ukuran jendela grafik saat ini.
+
+Namun, Anda juga dapat mengubahnya hanya untuk satu plot saja. Untuk itu, ukuran area
+plot saat ini diubah, dan jendela diatur sedemikian rupa sehingga label memiliki ruang
+yang cukup.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(2); // rasio panjang dan lebar 2:1
+>plot2d(["sin(x)","cos(x)"],0,2pi):
+\end{eulerprompt}
+\eulerimg{13}{images/TugasAplikom4Anas25030630037-003.png}
+\begin{eulerprompt}
+>aspect();
+>reset;
+\end{eulerprompt}
+\begin{eulercomment}
+Fungsi reset() mengembalikan pengaturan bawaan plot termasuk rasio aspeknya.\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ * Grafik 2D di Euler
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Euler Math Toolbox (EMT) memiliki fitur grafik 2D, baik untuk data maupun fungsi. EMT
+menggunakan fungsi plot2d. Fungsi ini dapat memplot fungsi dan data.
+
+Pembuatan grafik juga dapat dilakukan di Maxima menggunakan Gnuplot atau di Python
+menggunakan Matplotlib.
+
+Euler dapat menggambar grafik 2D berupa:
+
+- ekspresi,\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ - fungsi, variabel, atau kurva berparameter,
+ - vektor nilai x dan y,
+ - sebaran titik-titik pada bidang,
+ - kurva implisit dengan garis ketinggian (level) atau daerah level,
+ - fungsi kompleks.
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Gaya plot mencakup berbagai gaya garis dan titik, diagram batang (bar plots), serta
+grafik berarsir (shaded plots).\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ * Plot Ekspresi atau Variabel
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Sebuah ekspresi tunggal dalam "x" (misalnya "4*x\textasciicircum{}2") atau nama sebuah fungsi (misalnya
+"f") akan menghasilkan grafik fungsi tersebut.
+
+Berikut adalah contoh paling dasar yang menggunakan rentang bawaan dan mengatur
+rentang sumbu-y secara otomatis agar sesuai dengan grafik fungsinya.
+
+Catatan: Jika Anda mengakhiri baris perintah dengan tanda titik dua ":", hasil plot akan
+langsung disisipkan ke jendela teks. Jika tidak, tekan tombol TAB untuk melihat grafik
+apabila jendela plot tertutup.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^2"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-004.png}
+\begin{eulerprompt}
+>aspect(1.5); plot2d("x^3-x"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-005.png}
+\begin{eulerprompt}
+>a:=5.6; plot2d("exp(-a*x^2)/a"); insimg(30); // menampilkan gambar hasil plot setinggi 30 baris
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-006.png}
+\begin{eulercomment}
+Dari beberapa contoh sebelumnya Anda dapat melihat bahwa aslinya gambar plot
+menggunakan sumbu X dengan rentang nilai dari -2 sampai dengan 2. Untuk mengubah
+rentang nilai X dan Y, Anda dapat menambahkan nilai-nilai batas X (dan Y) di
+belakang ekspresi yang digambar.
+
+Rentang plot diatur menggunakan parameter-parameter berikut:
+
+- a,b: rentang sumbu-x (bawaan -2,2)\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ - c,d: rentang sumbu-y (bawaan: menyesuaikan skala nilai fungsi)
+ - r: alternatif berupa jari-jari di sekitar pusat plot
+ - cx,cy: koordinat titik pusat plot (bawaan 0,0)
+\end{eulerttcomment}
+\begin{eulerprompt}
+>plot2d("x^3-x",-1,2):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-007.png}
+\begin{eulerprompt}
+>plot2d("sin(x)",-2*pi,2*pi): // plot sin(x) pada interval [-2pi, 2pi]
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-008.png}
+\begin{eulerprompt}
+>plot2d("cos(x)","sin(3*x)",xmin=0,xmax=2pi):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-009.png}
+\begin{eulercomment}
+Alternatif selain tanda titik dua adalah perintah insimg(lines), yang menyisipkan plot
+dengan tinggi sebanyak jumlah baris teks yang ditentukan.
+
+Pada menu pengaturan (options), plot dapat diatur agar tampil:
+
+- di jendela terpisah yang ukurannya dapat diubah,\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ - di dalam jendela notebook.
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Gaya tampilan lainnya dapat diperoleh dengan perintah plot tertentu.
+
+Bagaimanapun juga, tekan tombol Tab untuk melihat plot jika jendelanya tersembunyi.
+
+Untuk membagi jendela menjadi beberapa subplot, gunakan perintah figure(). Pada contoh
+berikut, kita memplot x\textasciicircum{}1 hingga x\textasciicircum{}4 ke dalam 4 bagian jendela. Perintah figure(0)
+mengembalikan ke jendela bawaan.
+\end{eulercomment}
+\begin{eulerprompt}
+>reset;
+>figure(2,2); ...
+>for n=1 to 4; figure(n); plot2d("x^"+n); end; ...
+>figure(0):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-010.png}
+\begin{eulercomment}
+Pada plot2d(), tersedia berbagai gaya alternatif melalui parameter grid=x. Sebagai
+gambaran umum, kita tampilkan bermacam-macam gaya kisi (grid) dalam satu gambar
+(lihat penjelasan perintah figure() di bawah). Gaya grid=0 tidak disertakan karena tidak
+menampilkan kisi maupun bingkai.
+\end{eulercomment}
+\begin{eulerprompt}
+>figure(3,3); ...
+>for k=1:9; figure(k); plot2d("x^3-x",-2,1,grid=k); end; ...
+>figure(0):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-011.png}
+\begin{eulercomment}
+Jika argumen pada plot2d() berupa ekspresi yang diikuti oleh empat bilangan, maka
+keempat bilangan tersebut merupakan rentang sumbu-x dan sumbu-y untuk plot tersebut.
+
+Sebagai alternatif, a, b, c, d dapat ditentukan sebagai parameter bernama seperti a=...
+dan seterusnya.
+
+Pada contoh berikut, kita mengubah gaya kisi, menambahkan label sumbu, dan
+menggunakan label vertikal untuk sumbu-y.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(1.5); plot2d("sin(x)",0,2pi,-1.2,1.2,grid=3,xl="x",yl="sin(x)"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-012.png}
+\begin{eulerprompt}
+>plot2d("sin(x)+cos(2*x)",0,4pi):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-013.png}
+\begin{eulercomment}
+Gambar yang dihasilkan dari penyisipan plot ke jendela teks disimpan di direktori yang
+sama dengan file notebook, secara bawaan di dalam subdirektori bernama "images".
+Gambar-gambar tersebut juga digunakan saat melakukan ekspor ke HTML.
+
+Anda cukup menandai gambar mana pun lalu menyalinnya ke clipboard dengan Ctrl-C.
+Tentu saja, Anda juga dapat mengekspor grafik yang sedang aktif menggunakan fungsi
+pada menu File.
+
+Fungsi atau ekspresi di dalam plot2d dievaluasi secara adaptif. Untuk kecepatan lebih
+tinggi, matikan plot adaptif dengan \textless{}adaptive dan tentukan jumlah subinterval dengan
+n=... Hal ini hanya diperlukan pada kasus-kasus yang jarang terjadi.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("sign(x)*exp(-x^2)",-1,1,<adaptive,n=10000):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-014.png}
+\begin{eulerprompt}
+>plot2d("x^x",r=1.2,cx=1,cy=1):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-015.png}
+\begin{eulercomment}
+Perhatikan bahwa x\textasciicircum{}x tidak terdefinisi untuk x\textless{}=0. Fungsi plot2d menangkap galat ini, dan
+mulai menggambar begitu fungsinya terdefinisi. Hal ini berlaku untuk semua fungsi yang
+mengembalikan nilai NAN di luar daerah definisinya.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("log(x)",-0.1,2):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-016.png}
+\begin{eulercomment}
+Parameter square=true (atau \textgreater{}square) memilih rentang sumbu-y secara otomatis sehingga
+menghasilkan jendela plot berbentuk persegi. Perhatikan bahwa secara bawaan, Euler
+menggunakan ruang persegi di dalam jendela plot.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^3-x",>square):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-017.png}
+\begin{eulerprompt}
+>plot2d(''integrate("sin(x)*exp(-x^2)",0,x)'',0,2): // plot integral
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-018.png}
+\begin{eulercomment}
+Jika Anda memerlukan ruang lebih lebar untuk label sumbu-y, panggil shrinkwindow()
+dengan parameter smaller, atau tetapkan nilai positif untuk "smaller" di dalam plot2d().
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("gamma(x)",1,10,yl="y-values",smaller=6,<vertical):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-019.png}
+\begin{eulercomment}
+Ekspresi simbolik juga dapat digunakan, karena disimpan sebagai ekspresi string
+sederhana.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=linspace(0,2pi,1000); plot2d(sin(5x),cos(7x)):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-020.png}
+\begin{eulerprompt}
+>a:=5.6; expr &= exp(-a*x^2)/a; // mendefinisikan ekspresi
+>plot2d(expr,-2,2): // plot dari -2 hingga 2
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-021.png}
+\begin{eulerprompt}
+>plot2d(expr,r=1,thickness=2): // plot dalam persegi di sekitar (0,0)
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-022.png}
+\begin{eulerprompt}
+>plot2d(&diff(expr,x),>add,style="--",color=red): // menambahkan plot lain
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-023.png}
+\begin{eulerprompt}
+>plot2d(&diff(expr,x,2),a=-2,b=2,c=-2,d=1): // plot dalam persegi panjang
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-024.png}
+\begin{eulerprompt}
+>plot2d(&diff(expr,x),a=-2,b=2,>square): // menjaga plot tetap persegi
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-025.png}
+\begin{eulerprompt}
+>plot2d("x^2",0,1,steps=1,color=red,n=10):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-026.png}
+\begin{eulerprompt}
+>plot2d("x^2",>add,steps=2,color=blue,n=10):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-027.png}
+\eulerheading{Fungsi Satu Parameter}
+\begin{eulercomment}
+Fungsi utama untuk membuat grafik bidang datar adalah plot2d(). Fungsi ini
+diimplementasikan dalam bahasa Euler pada file "plot.e", yang dimuat saat program
+dijalankan.
+
+Berikut adalah beberapa contoh menggunakan sebuah fungsi. Seperti biasa di EMT, pada
+fungsi yang bekerja untuk fungsi atau ekspresi lain, Anda dapat meneruskan parameter
+tambahan (selain x) yang bukan merupakan variabel global ke fungsi tersebut dengan
+parameter titik koma atau dengan koleksi panggilan (call collection).
+\end{eulercomment}
+\begin{eulerprompt}
+>function f(x,a) := x^2/a+a*x^2-x; // mendefinisikan fungsi
+>a=0.3; plot2d("f",0,1;a): // plot dengan a=0.3
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-028.png}
+\begin{eulerprompt}
+>plot2d("f",0,1;0.4): // plot dengan a=0.4
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-029.png}
+\begin{eulerprompt}
+>plot2d(\{\{"f",0.2\}\},0,1): // plot dengan a=0.2
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-030.png}
+\begin{eulerprompt}
+>plot2d(\{\{"f(x,b)",b=0.1\}\},0,1): // plot dengan b=0.1
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-031.png}
+\begin{eulerprompt}
+>function f(x) := x^3-x; ...
+>plot2d("f",r=1):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-032.png}
+\begin{eulercomment}
+Berikut adalah ringkasan bentuk fungsi yang diterima:
+
+- ekspresi atau ekspresi simbolik dalam variabel x,\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ - fungsi atau fungsi simbolik berdasarkan namanya seperti "f",
+ - fungsi simbolik cukup dengan menuliskan namanya saja f.
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Fungsi plot2d() juga menerima fungsi simbolik. Untuk fungsi simbolik, cukup menuliskan
+namanya saja.
+\end{eulercomment}
+\begin{eulerprompt}
+>function f(x) &= diff(x^x,x)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                              x
+                             x  (log(x) + 1)
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>plot2d(f,0,2):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-033.png}
+\begin{eulercomment}
+Tentu saja, untuk ekspresi atau ekspresi simbolik, nama variabelnya saja sudah cukup
+untuk menggambar grafiknya.
+\end{eulercomment}
+\begin{eulerprompt}
+>expr &= sin(x)*exp(-x)
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                - x
+                               E    sin(x)
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>plot2d(expr,0,3pi):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-034.png}
+\begin{eulerprompt}
+>function f(x) &= x^x;
+>plot2d(f,r=1,cx=1,cy=1,color=blue,thickness=2);
+>plot2d(&diff(f(x),x),>add,color=red,style="-.-"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-035.png}
+\begin{eulercomment}
+Untuk gaya garis (line style) tersedia berbagai pilihan:
+
+- style="...". Pilih dari "-", "--", "-.", ".", ".-.", "-.-".\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ - color: Lihat pilihan warna di bawah ini.
+ - thickness: Nilai bawaannya adalah 1.
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Warna dapat dipilih dari salah satu warna bawaan, atau sebagai warna RGB:
+
+- 0..15: indeks warna bawaan.\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ - konstanta warna: white, black, red, green, blue, cyan, olive,
+\end{eulerttcomment}
+\begin{eulercomment}
+lightgray, gray, darkgray, orange, lightgreen, turquoise, lightblue,
+lightorange, yellow.\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ - rgb(red,green,blue): parameternya berupa bilangan riil dalam [0,1].
+\end{eulerttcomment}
+\begin{eulerprompt}
+>plot2d("exp(-x^2)",r=2,color=red,thickness=3,style="--"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-036.png}
+\begin{eulercomment}
+Berikut adalah tampilan warna-warna yang telah didefinisikan di EMT.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(2); columnsplot(ones(1,16),lab=0:15,grid=0,color=0:15):
+\end{eulerprompt}
+\eulerimg{13}{images/TugasAplikom4Anas25030630037-037.png}
+\begin{eulercomment}
+Namun, Anda dapat menggunakan warna apa pun.
+\end{eulercomment}
+\begin{eulerprompt}
+>columnsplot(ones(1,16),grid=0,color=rgb(0,0,linspace(0,1,15))):
+\end{eulerprompt}
+\eulerimg{13}{images/TugasAplikom4Anas25030630037-038.png}
+\eulerheading{Menggambar Beberapa Kurva pada Bidang Koordinat yang Sama}
+\begin{eulercomment}
+Menggambar lebih dari satu fungsi (multifungsi) ke dalam satu jendela dapat dilakukan
+dengan berbagai cara. Salah satu metodenya adalah menggunakan \textgreater{}add pada setiap
+pemanggilan plot2d berikutnya setelah pemanggilan pertama. Kita sudah menggunakan
+fitur ini pada contoh-contoh di atas.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(); plot2d("cos(x)",r=2,grid=6); plot2d("x",style=".",>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-039.png}
+\begin{eulerprompt}
+>aspect(1.5); plot2d("sin(x)",0,2pi); plot2d("cos(x)",color=blue,style="--",>add):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-040.png}
+\begin{eulercomment}
+Salah satu kegunaan \textgreater{}add adalah untuk menambahkan titik pada kurva.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("sin(x)",0,pi); plot2d(2,sin(2),>points,>add):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-041.png}
+\begin{eulercomment}
+Kita menambahkan titik potong beserta labelnya (pada posisi "cl" untuk center left /
+tengah kiri), lalu menyisipkan hasilnya ke dalam notebook. Kita juga menambahkan judul
+pada plot.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(["cos(x)","x"],r=1.1,cx=0.5,cy=0.5, ...
+>  color=[black,blue],style=["-","."], ...
+>  grid=1);
+>x0=solve("cos(x)-x",1);  ...
+>  plot2d(x0,x0,>points,>add,title="Demo Titik Potong");  ...
+>  label("cos(x) = x",x0,x0,pos="cl",offset=20):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-042.png}
+\begin{eulercomment}
+Pada demo berikut, kita memplot fungsi sinc(x)=sin(x)/x beserta deret Taylor ke-8 dan
+ke-16-nya. Kita menghitung ekspansi ini menggunakan Maxima melalui ekspresi simbolik.\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ Plot ini dibuat dalam perintah multibaris berikut dengan tiga kali pemanggilan plot2d().
+\end{eulerttcomment}
+\begin{eulercomment}
+Pemanggilan kedua dan ketiga menggunakan flag \textgreater{}add agar plot menggunakan rentang
+yang sama dengan plot pertama.
+
+Kita juga menambahkan kotak label (label box) untuk menjelaskan masing-masing fungsi.
+\end{eulercomment}
+\begin{eulerprompt}
+>$taylor(sin(x)/x,x,0,4)
+\end{eulerprompt}
+\begin{eulerformula}
+\[
+\frac{x^4}{120}-\frac{x^2}{6}+1
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>plot2d("sinc(x)",0,4pi,color=green,thickness=2); ...
+>  plot2d(&taylor(sin(x)/x,x,0,8),>add,color=blue,style="--"); ...
+>  plot2d(&taylor(sin(x)/x,x,0,16),>add,color=red,style="-.-"); ...
+>  labelbox(["sinc","T8","T16"],styles=["-","--","-.-"], ...
+>    colors=[black,blue,red]):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-044.png}
+\begin{eulercomment}
+Pada contoh berikut, kita membangkitkan Polinomial Bernstein:
+
+\end{eulercomment}
+\begin{eulerformula}
+\[
+B_i(x) = \binom{n}{i} x^i (1-x)^{n-i}
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>plot2d("(1-x)^10",0,1); // plot fungsi pertama
+>for i=1 to 10; plot2d("bin(10,i)*x^i*(1-x)^(10-i)",>add); end;
+>insimg;
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-045.png}
+\begin{eulercomment}
+Metode kedua adalah menggunakan pasangan matriks nilai-x dan matriks nilai-y dengan
+ukuran yang sama.
+
+Kita membangkitkan matriks nilai dengan satu Polinomial Bernstein pada setiap barisnya.
+Untuk itu, kita cukup menggunakan vektor kolom untuk i. Silakan lihat pengantar bahasa
+matriks untuk mempelajari rincian lebih lanjut.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=linspace(0,1,500);
+>n=10; k=(0:n)'; // n adalah vektor baris, k adalah vektor kolom
+>y=bin(n,k)*x^k*(1-x)^(n-k); // sehingga y adalah sebuah matriks
+>plot2d(x,y):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-046.png}
+\begin{eulercomment}
+Perhatikan bahwa parameter color dapat berupa vektor. Dengan begitu, setiap warna
+akan digunakan untuk setiap baris pada matriks.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=linspace(0,1,200); y=x^(1:10)'; plot2d(x,y,color=1:10):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-047.png}
+\begin{eulercomment}
+Metode lainnya adalah menggunakan vektor ekspresi (string). Anda kemudian dapat
+menggunakan array warna, array gaya garis, dan array ketebalan garis dengan panjang
+yang sama.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(["sin(x)","cos(x)"],0,2pi,color=4:5): 
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-048.png}
+\begin{eulerprompt}
+>plot2d(["sin(x)","cos(x)"],0,2pi): // plot vektor ekspresi
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-049.png}
+\begin{eulercomment}
+Kita dapat memperoleh vektor seperti itu dari Maxima menggunakan makelist() dan
+mxm2str().
+\end{eulercomment}
+\begin{eulerprompt}
+>v &= makelist(binomial(10,i)*x^i*(1-x)^(10-i),i,0,10) // membuat daftar
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                 10            9              8  2             7  3
+         [(1 - x)  , 10 (1 - x)  x, 45 (1 - x)  x , 120 (1 - x)  x , 
+             6  4             5  5             4  6             3  7
+  210 (1 - x)  x , 252 (1 - x)  x , 210 (1 - x)  x , 120 (1 - x)  x , 
+            2  8              9   10
+  45 (1 - x)  x , 10 (1 - x) x , x  ]
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>mxm2str(v) // mendapatkan vektor string dari vektor simbolik
+\end{eulerprompt}
+\begin{euleroutput}
+  (1-x)^10
+  10*(1-x)^9*x
+  45*(1-x)^8*x^2
+  120*(1-x)^7*x^3
+  210*(1-x)^6*x^4
+  252*(1-x)^5*x^5
+  210*(1-x)^4*x^6
+  120*(1-x)^3*x^7
+  45*(1-x)^2*x^8
+  10*(1-x)*x^9
+  x^10
+\end{euleroutput}
+\begin{eulerprompt}
+>plot2d(mxm2str(v),0,1): // plot fungsi-fungsi tersebut
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-050.png}
+\begin{eulercomment}
+Alternatif lainnya adalah menggunakan bahasa matriks Euler.
+
+Jika suatu ekspresi menghasilkan matriks fungsi dengan satu fungsi pada setiap barisnya,
+maka semua fungsi tersebut akan digambar dalam satu plot.
+
+Untuk keperluan ini, gunakan vektor parameter dalam bentuk vektor kolom. Jika array
+warna ditambahkan, warna tersebut akan digunakan untuk setiap baris pada plot.
+\end{eulercomment}
+\begin{eulerprompt}
+>n=(1:10)'; plot2d("x^n",0,1,color=1:10):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-051.png}
+\begin{eulercomment}
+Ekspresi dan fungsi satu baris dapat mengakses variabel global.
+
+Jika Anda tidak dapat menggunakan variabel global, Anda perlu menggunakan fungsi
+dengan parameter tambahan, lalu meneruskan parameter ini sebagai parameter titik koma.
+
+Pastikan untuk meletakkan semua parameter bernama di bagian akhir perintah plot2d.
+Pada contoh berikut kita meneruskan a=5 ke fungsi f, yang kita plot dari -10 hingga 10.
+\end{eulercomment}
+\begin{eulerprompt}
+>function f(x,a) := 1/a*exp(-x^2/a); ...
+>plot2d("f",-10,10;5,thickness=2,title="a=5"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-052.png}
+\begin{eulercomment}
+Sebagai alternatif, gunakan koleksi (collection) yang berisi nama fungsi beserta semua
+parameter tambahannya. Daftar khusus ini disebut koleksi panggilan (call collections),
+dan merupakan cara yang disarankan untuk meneruskan argumen ke fungsi yang dijadikan
+argumen bagi fungsi lain.
+
+Pada contoh berikut, kita menggunakan perulangan (loop) untuk menggambar beberapa
+fungsi (lihat tutorial pemrograman untuk penjelasan mengenai loop).
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(\{\{"f",1\}\},-10,10); ...
+>for a=2:10; plot2d(\{\{"f",a\}\},>add); end:
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-053.png}
+\begin{eulercomment}
+Kita dapat memperoleh hasil yang sama dengan cara berikut menggunakan bahasa matriks
+EMT. Setiap baris matriks f(x,a) merupakan satu fungsi. Selain itu, kita dapat mengatur
+warna untuk setiap baris matriks. Klik ganda pada fungsi getspectral() untuk melihat
+penjelasannya.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=-10:0.01:10; a=(1:10)'; plot2d(x,f(x,a),color=getspectral(a/10)):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-054.png}
+\eulersubheading{Label Teks (Text Labels)}
+\begin{eulercomment}
+Dekorasi sederhana dapat berupa:
+
+- judul dengan title="..."\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ - label sumbu-x dan sumbu-y dengan xl="...", yl="..."
+ - label teks lainnya dengan label("...",x,y)
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Perintah label akan mencetak teks ke dalam plot saat ini pada koordinat plot (x,y).
+Perintah ini dapat menerima argumen posisi.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^3-x",-1,2,title="y=x^3-x",yl="y",xl="x"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-055.png}
+\begin{eulerprompt}
+>expr := "log(x)/x"; ...
+>  plot2d(expr,0.5,5,title="y="+expr,xl="x",yl="y"); ...
+>  label("(1,0)",1,0); label("Max",E,expr(E),pos="lc"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-056.png}
+\begin{eulercomment}
+Tersedia juga fungsi labelbox(), yang dapat menampilkan daftar fungsi beserta keterangannya.
+Fungsi ini menerima vektor string dan vektor warna, masing-masing satu item untuk setiap
+fungsi.
+\end{eulercomment}
+\begin{eulerprompt}
+>function f(x) &= x^2*exp(-x^2);  ...
+>plot2d(&f(x),a=-3,b=3,c=-1,d=1);  ...
+>plot2d(&diff(f(x),x),>add,color=blue,style="--"); ...
+>labelbox(["fungsi","turunan"],styles=["-","--"], ...
+>   colors=[black,blue],w=0.4):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-057.png}
+\begin{eulercomment}
+Secara bawaan, kotak label ditempatkan di pojok kanan atas, tetapi \textgreater{}left akan
+menempatkannya di pojok kiri atas. Anda dapat memindahkannya ke posisi mana pun yang
+diinginkan. Posisi jangkarnya adalah sudut kanan atas kotak, dan angkanya merupakan
+pecahan dari ukuran jendela grafik. Lebar kotak diatur secara otomatis.
+
+Untuk plot titik, kotak label juga dapat digunakan. Tambahkan parameter \textgreater{}points, atau
+vektor flag, masing-masing satu untuk setiap label.
+
+Pada contoh berikut, hanya terdapat satu fungsi sehingga kita dapat menggunakan string
+biasa alih-alih vektor string. Kita mengatur warna teks menjadi hitam untuk contoh ini.
+\end{eulercomment}
+\begin{eulerprompt}
+>n=10; plot2d(0:n,bin(n,0:n),>addpoints); ...
+>labelbox("Binomial",styles="[]",>points,x=0.1,y=0.1, ...
+>tcolor=black,>left):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-058.png}
+\begin{eulercomment}
+Gaya plot seperti ini juga tersedia di statplot(). Seperti pada plot2d(), warna dapat
+diatur untuk setiap baris plot. Tersedia lebih banyak plot khusus untuk keperluan
+statistika (lihat tutorial tentang statistika).
+\end{eulercomment}
+\begin{eulerprompt}
+>statplot(1:10,random(2,10),color=[red,blue]):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-059.png}
+\begin{eulercomment}
+Fitur serupa adalah fungsi textbox().
+
+Secara bawaan, lebarnya menyesuaikan lebar maksimum baris teks, namun dapat juga
+diatur sendiri oleh pengguna.
+\end{eulercomment}
+\begin{eulerprompt}
+>function f(x) &= exp(-x)*sin(2*pi*x); ...
+>plot2d("f(x)",0,2pi); ...
+>textbox(latex("\(\backslash\)text\{Contoh osilasi teredam\}\(\backslash\) f(x)=e^\{-x\}sin(2\(\backslash\)pi x)"),w=0.85):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-060.png}
+\begin{eulercomment}
+Label teks, judul, kotak label, dan teks lainnya dapat memuat string Unicode (lihat
+sintaks EMT untuk informasi lebih lanjut mengenai string Unicode).
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^3-x",title=u"x &rarr; x&sup3; - x"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-061.png}
+\begin{eulercomment}
+Label pada sumbu-x dan sumbu-y dapat dibuat vertikal, demikian pula sumbunya.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("sinc(x)",0,2pi,xl="x",yl=u"x &rarr; sinc(x)",>vertical):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-062.png}
+\eulersubheading{LaTeX}
+\begin{eulercomment}
+Anda juga dapat menampilkan rumus LaTeX jika sistem LaTeX telah terpasang di komputer
+Anda. Saya menyarankan MiKTeX. Path menuju file biner "latex" dan "dvipng" harus ada
+di dalam system path, atau Anda harus mengatur LaTeX melalui menu options.
+
+Perhatikan bahwa pemrosesan (parsing) LaTeX berjalan lambat. Jika Anda ingin
+menggunakan LaTeX dalam plot animasi, sebaiknya panggil fungsi latex() satu kali
+sebelum perulangan dan gunakan hasilnya (berupa gambar dalam matriks RGB).
+
+Pada plot berikut, kita menggunakan LaTeX untuk label sumbu-x dan sumbu-y, sebuah
+label titik, kotak label, dan judul plot.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("exp(-x)*sin(x)/x",a=0,b=2pi,c=0,d=1,grid=6,color=blue, ...
+>  title=latex("\(\backslash\)text\{Fungsi $\(\backslash\)Phi$\}"), ...
+>  xl=latex("\(\backslash\)phi"),yl=latex("\(\backslash\)Phi(\(\backslash\)phi)")); ...
+>textbox( ...
+>  latex("\(\backslash\)Phi(\(\backslash\)phi) = e^\{-\(\backslash\)phi\} \(\backslash\)frac\{\(\backslash\)sin(\(\backslash\)phi)\}\{\(\backslash\)phi\}"),x=0.8,y=0.5); ...
+>label(latex("\(\backslash\)Phi",color=blue),1,0.4):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-063.png}
+\begin{eulercomment}
+Sering kali kita menginginkan jarak skala yang tidak seragam dan label teks khusus pada
+sumbu-x. Kita dapat menggunakan xaxis() dan yaxis() seperti yang akan ditunjukkan nanti.
+
+Cara termudah adalah membuat plot kosong dengan bingkai menggunakan grid=4, lalu
+menambahkan garis kisi menggunakan ygrid() dan xgrid(). Pada contoh berikut, kita
+menggunakan tiga string LaTeX untuk label pada sumbu-x menggunakan xtick().
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("sinc(x)",0,2pi,grid=4,<ticks); ...
+>ygrid(-2:0.5:2,grid=6); ...
+>xgrid([0:2]*pi,<ticks,grid=6);  ...
+>xtick([0,pi,2pi],["0","\(\backslash\)pi","2\(\backslash\)pi"],>latex):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-064.png}
+\begin{eulercomment}
+Tentu saja, fungsi juga dapat digunakan.
+\end{eulercomment}
+\begin{eulerprompt}
+>function map f(x) ...
+\end{eulerprompt}
+\begin{eulerudf}
+  if x>0 then return x^4
+  else return x^2
+  endif
+  endfunction
+\end{eulerudf}
+\begin{eulercomment}
+Parameter "map" membantu agar fungsi dapat digunakan untuk vektor. Untuk pembuatan\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ plot ini, hal tersebut sebenarnya tidak wajib. Namun untuk menunjukkan bahwa
+ vektorisasi sangat bermanfaat, kita menambahkan beberapa titik penting pada plot di
+ x=-1, x=0, dan x=1.
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Pada plot berikut, kita juga memasukkan beberapa kode LaTeX. Kita menggunakannya untuk\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ dua label dan sebuah kotak teks. Tentu saja, Anda hanya dapat menggunakan LaTeX jika
+ LaTeX telah terpasang dengan benar di komputer Anda.
+\end{eulerttcomment}
+\begin{eulerprompt}
+>plot2d("f",-1,1,xl="x",yl="f(x)",grid=6);  ...
+>plot2d([-1,0,1],f([-1,0,1]),>points,>add); ...
+>label(latex("x^3"),0.72,f(0.72)); ...
+>label(latex("x^2"),-0.52,f(-0.52),pos="ll"); ...
+>textbox( ...
+>  latex("f(x)=\(\backslash\)begin\{cases\} x^3 & x>0 \(\backslash\)\(\backslash\) x^2 & x \(\backslash\)le 0\(\backslash\)end\{cases\}"), ...
+>  x=0.7,y=0.2):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-065.png}
+\begin{eulercomment}
+\end{eulercomment}
+\eulersubheading{Interaksi Pengguna (User Interaction)}
+\begin{eulercomment}
+Saat memplot fungsi atau ekspresi, parameter \textgreater{}user memungkinkan pengguna untuk
+memperbesar/memperkecil (zoom) dan menggeser plot menggunakan tombol panah atau
+tetikus (mouse). Pengguna dapat:
+
+- memperbesar/memperkecil dengan tombol + atau -\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ - menggeser plot dengan tombol panah (kursor)
+ - memilih jendela plot menggunakan tetikus
+ - mengatur ulang tampilan dengan tombol spasi (space)
+ - keluar dengan tombol Enter (return)
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Tombol spasi akan mengembalikan plot ke jendela plot semula.
+
+Saat memplot data, flag \textgreater{}user hanya akan menunggu penekanan tombol apa saja.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(\{\{"x^3-a*x",a=1\}\},>user,title="Tekan tombol apa saja!"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-066.png}
+\begin{eulerprompt}
+>plot2d("exp(x)*sin(x)",user=true, ...
+>  title="+/- atau tombol panah (Enter untuk keluar)"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-067.png}
+\begin{eulercomment}
+Contoh berikut menunjukkan cara interaksi pengguna tingkat lanjut (lihat tutorial
+tentang pemrograman untuk rinciannya).
+
+Fungsi bawaan mousedrag() menunggu kejadian dari tetikus atau papan ketik. Fungsi ini
+melaporkan saat tombol tetikus ditekan, digeser, atau dilepas, serta penekanan tombol
+keyboard. Fungsi dragpoints() memanfaatkan hal ini, sehingga memungkinkan pengguna
+menyeret (drag) titik mana pun di dalam plot.
+
+Kita memerlukan fungsi plot terlebih dahulu. Sebagai contoh, kita menginterpolasi 5 titik
+dengan sebuah polinomial. Fungsi tersebut harus digambar ke dalam area plot yang tetap.
+\end{eulercomment}
+\begin{eulerprompt}
+>function plotf(xp,yp,select) ...
+\end{eulerprompt}
+\begin{eulerudf}
+    d=interp(xp,yp);
+    plot2d("interpval(xp,d,x)";d,xp,r=2);
+    plot2d(xp,yp,>points,>add);
+    if select>0 then
+      plot2d(xp[select],yp[select],color=red,>points,>add);
+    endif;
+    title("Seret satu titik, atau tekan spasi atau Enter!");
+  endfunction
+\end{eulerudf}
+\begin{eulercomment}
+Perhatikan parameter titik koma pada plot2d (d dan xp), yang diteruskan ke evaluasi
+fungsi interp(). Tanpa cara ini, kita harus menulis fungsi plotinterp() terlebih dahulu
+untuk mengakses nilai-nilai tersebut secara global.
+
+Sekarang kita bangkitkan beberapa nilai acak, lalu biarkan pengguna menyeret titik-titiknya.
+\end{eulercomment}
+\begin{eulerprompt}
+>t=-1:0.5:1; dragpoints("plotf",t,random(size(t))-0.5):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-068.png}
+\begin{eulercomment}
+Tersedia juga fungsi yang memplot fungsi lain yang bergantung pada vektor parameter,
+dan memungkinkan pengguna menyesuaikan parameter-parameter tersebut.
+
+Pertama kita memerlukan fungsi plotnya.
+\end{eulercomment}
+\begin{eulerprompt}
+>function plotf([a,b]) := plot2d("exp(a*x)*cos(2pi*b*x)",0,2pi;a,b);
+\end{eulerprompt}
+\begin{eulercomment}
+Kemudian kita memerlukan nama untuk masing-masing parameter, nilai awal, dan matriks
+rentang berukuran nx2, serta baris judul (heading) opsional.\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ Tersedia penggeser (slider) interaktif yang nilainya dapat diatur oleh pengguna. Fungsi
+\end{eulerttcomment}
+\begin{eulercomment}
+dragvalues() menyediakan fitur ini.
+\end{eulercomment}
+\begin{eulerprompt}
+>dragvalues("plotf",["a","b"],[-1,2],[[-2,2];[1,10]], ...
+>  heading="Geser nilai-nilai ini:",hcolor=black):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-069.png}
+\begin{eulercomment}
+Nilai yang digeser juga dapat dibatasi hanya berupa bilangan bulat. Sebagai contoh, kita
+menulis fungsi plot yang menggambar polinomial Taylor berderajat n untuk fungsi kosinus.
+\end{eulercomment}
+\begin{eulerprompt}
+>function plotf(n) ...
+\end{eulerprompt}
+\begin{eulerudf}
+  plot2d("cos(x)",0,2pi,>square,grid=6);
+  plot2d(&"taylor(cos(x),x,0,@n)",color=blue,>add);
+  textbox("Polinomial Taylor derajat "+n,0.1,0.02,style="t",>left);
+  endfunction
+\end{eulerudf}
+\begin{eulercomment}
+Sekarang kita membiarkan derajat n bervariasi dari 0 hingga 20 dalam 20 langkah. Hasil
+dari dragvalues() digunakan untuk memplot kurva dengan nilai n tersebut, lalu menyisipkan
+plotnya ke dalam notebook.
+\end{eulercomment}
+\begin{eulerprompt}
+>nd=dragvalues("plotf","degree",2,[0,20],20,y=0.8, ...
+>   heading="Geser nilainya:"); ...
+>plotf(nd):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-070.png}
+\begin{eulercomment}
+Berikut adalah demonstrasi sederhana dari fungsi ini. Pengguna dapat menggambar di
+atas jendela plot dengan meninggalkan jejak titik-titik.
+\end{eulercomment}
+\begin{eulerprompt}
+>function dragtest ...
+\end{eulerprompt}
+\begin{eulerudf}
+    plot2d(none,r=1,title="Seret dengan tetikus, atau tekan tombol apa saja!");
+    start=0;
+    repeat
+      \{flag,m,time\}=mousedrag();
+      if flag==0 then return; endif;
+      if flag==2 then
+        hold on; mark(m[1],m[2]); hold off;
+      endif;
+    end
+  endfunction
+\end{eulerudf}
+\begin{eulerprompt}
+>dragtest // lihat hasilnya dan cobalah lakukan!
+\end{eulerprompt}
+\eulersubheading{Gaya Grafik 2D (Styles of 2D Plots)}
+\begin{eulercomment}
+Secara bawaan, EMT menghitung tanda skala sumbu (ticks) secara otomatis dan
+menambahkan label pada setiap tanda skala. Hal ini dapat diubah dengan parameter grid.
+Gaya bawaan sumbu dan label dapat dimodifikasi. Selain itu, label dan judul dapat
+ditambahkan secara manual. Untuk mengembalikan ke gaya bawaan, gunakan reset().
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect();
+>figure(3,4); ...
+> figure(1); plot2d("x^3-x",grid=0); ... // tanpa kisi, bingkai, maupun sumbu
+> figure(2); plot2d("x^3-x",grid=1); ... // sumbu x dan y saja
+> figure(3); plot2d("x^3-x",grid=2); ... // tanda skala bawaan
+> figure(4); plot2d("x^3-x",grid=3); ... // sumbu x-y dengan label di dalam
+> figure(5); plot2d("x^3-x",grid=4); ... // tanpa tanda skala, hanya label
+> figure(6); plot2d("x^3-x",grid=5); ... // bawaan, tetapi tanpa margin
+> figure(7); plot2d("x^3-x",grid=6); ... // sumbu saja
+> figure(8); plot2d("x^3-x",grid=7); ... // sumbu saja, tanda skala pada sumbu
+> figure(9); plot2d("x^3-x",grid=8); ... // sumbu saja, tanda skala lebih rapat pada sumbu
+> figure(10); plot2d("x^3-x",grid=9); ... // bawaan, tanda skala kecil di dalam
+> figure(11); plot2d("x^3-x",grid=10); ...// tanpa tanda skala, sumbu saja
+> figure(0):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-071.png}
+\begin{eulercomment}
+Parameter \textless{}frame mematikan bingkai, dan framecolor=blue mengatur bingkai menjadi
+berwarna biru.
+
+Jika Anda ingin membuat tanda skala sendiri, Anda dapat menggunakan style=0, lalu
+menambahkan semuanya secara manual.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(1.5); 
+>plot2d("x^3-x",grid=0); // gambar plot
+>frame; xgrid([-1,0,1]); ygrid(0): // tambahkan bingkai dan garis kisi
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-072.png}
+\begin{eulercomment}
+Untuk judul plot dan label sumbu, lihat contoh berikut.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("exp(x)",-1,1);
+>textcolor(black); // atur warna teks menjadi hitam
+>title(latex("y=e^x")); // judul di atas plot
+>xlabel(latex("x")); // "x" untuk sumbu-x
+>ylabel(latex("y"),>vertical); // "y" vertikal untuk sumbu-y
+>label(latex("(0,1)"),0,1,color=blue): // beri label pada sebuah titik
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-073.png}
+\begin{eulercomment}
+Sumbu dapat digambar secara terpisah dengan xaxis() dan yaxis().
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^3-x",<grid,<frame);
+>xaxis(0,xx=-2:1,style="->"); yaxis(0,yy=-5:5,style="->"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-074.png}
+\begin{eulercomment}
+Teks pada plot dapat diatur dengan label(). Pada contoh berikut, "lc" berarti lower
+center (tengah bawah). Parameter ini mengatur posisi label relatif terhadap koordinat
+plot.
+\end{eulercomment}
+\begin{eulerprompt}
+>function f(x) &= x^3-x
+\end{eulerprompt}
+\begin{euleroutput}
+  
+                                   3
+                                  x  - x
+  
+\end{euleroutput}
+\begin{eulerprompt}
+>plot2d(f,-1,1,>square);
+>x0=fmin(f,0,1); // hitung titik minimum
+>label("Min. Rel.",x0,f(x0),pos="lc"): // tambahkan label di titik tersebut
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-075.png}
+\begin{eulercomment}
+Tersedia juga kotak teks (label box).
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(&f(x),-1,1,-2,2); // fungsi
+>plot2d(&diff(f(x),x),>add,style="--",color=red); // turunan
+>labelbox(["f","f'"],["-","--"],[black,red]): // kotak label
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-076.png}
+\begin{eulerprompt}
+>plot2d(["exp(x)","1+x"],color=[black,blue],style=["-","-.-"]):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-077.png}
+\begin{eulerprompt}
+>gridstyle("->",color=gray,textcolor=gray,framecolor=gray);  ...
+> plot2d("x^3-x",grid=1);   ...
+> settitle("y=x^3-x",color=black); ...
+> label("x",2,0,pos="bc",color=gray);  ...
+> label("y",0,6,pos="cl",color=gray); ...
+> reset():
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-078.png}
+\begin{eulercomment}
+Untuk kendali yang lebih leluasa, sumbu-x dan sumbu-y dapat dibuat secara manual.
+
+Perintah fullwindow() memperluas jendela plot karena kita tidak lagi memerlukan ruang
+untuk label di luar jendela plot. Gunakan shrinkwindow() atau reset() untuk
+mengembalikannya ke pengaturan bawaan.
+\end{eulercomment}
+\begin{eulerprompt}
+>fullwindow; ...
+> gridstyle(color=darkgray,textcolor=darkgray); ...
+> plot2d(["2^x","1","2^(-x)"],a=-2,b=2,c=0,d=4,<grid,color=4:6,<frame); ...
+> xaxis(0,-2:1,style="->"); xaxis(0,2,"x",<axis); ...
+> yaxis(0,4,"y",style="->"); ...
+> yaxis(-2,1:4,>left); ...
+> yaxis(2,2^(-2:2),style=".",<left); ...
+> labelbox(["2^x","1","2^-x"],colors=4:6,x=0.8,y=0.2); ...
+> reset:
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-079.png}
+\begin{eulercomment}
+Berikut adalah contoh lain yang menggunakan string Unicode dan sumbu di luar area plot.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(1.5); 
+>plot2d(["sin(x)","cos(x)"],0,2pi,color=[red,green],<grid,<frame); ...
+> xaxis(-1.1,(0:2)*pi,xt=["0",u"&pi;",u"2&pi;"],style="-",>ticks,>zero);  ...
+> xgrid((0:0.5:2)*pi,<ticks); ...
+> yaxis(-0.1*pi,-1:0.2:1,style="-",>zero,>grid); ...
+> labelbox(["sin","cos"],colors=[red,green],x=0.5,y=0.2,>left); ...
+> xlabel(u"&phi;"); ylabel(u"f(&phi;)"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-080.png}
+\eulerheading{Menggambar Grafik Data 2D (Plotting 2D Data)}
+\begin{eulercomment}
+Jika x dan y adalah vektor data, data tersebut akan digunakan sebagai koordinat-x dan
+koordinat-y dari sebuah kurva. Dalam hal ini, a, b, c, dan d, atau jari-jari r dapat
+ditentukan, atau jendela plot akan menyesuaikan secara otomatis dengan data. Sebagai
+alternatif, \textgreater{}square dapat diatur untuk mempertahankan rasio aspek persegi.
+
+Memplot suatu ekspresi sebenarnya hanyalah bentuk singkat dari plot data. Untuk plot data,
+Anda memerlukan satu atau lebih baris nilai-x, serta satu atau lebih baris nilai-y. Dari
+rentang dan nilai-x yang diberikan, fungsi plot2d akan menghitung data yang akan diplot,
+secara bawaan menggunakan evaluasi adaptif terhadap fungsinya. Untuk plot titik gunakan
+"\textgreater{}points", sedangkan untuk gabungan garis dan titik gunakan "\textgreater{}addpoints".
+
+Namun, Anda juga dapat memasukkan data secara langsung:
+
+- Gunakan vektor baris untuk x dan y bagi satu fungsi.\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ - Matriks untuk x dan y akan diplot baris demi baris.
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Berikut adalah contoh dengan satu baris untuk x dan y.
+
+\end{eulercomment}
+\begin{eulerprompt}
+>x=-10:0.1:10; y=exp(-x^2)*x; plot2d(x,y):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-081.png}
+\begin{eulercomment}
+Data juga dapat diplot sebagai titik-titik. Gunakan points=true untuk keperluan ini.
+Cara kerjanya mirip seperti poligon, tetapi hanya menggambar titik-titik sudutnya saja.
+
+- style="...": Pilih dari "[]", "\textless{}\textgreater{}", "o", ".", "..", "+", "*", "[]#", "\textless{}\textgreater{}#", "o#",
+"..#", "#", "\textbar{}".
+
+Untuk memplot himpunan titik gunakan \textgreater{}points. Jika parameter color berupa vektor warna,
+setiap titik akan memperoleh warna yang berbeda. Untuk matriks koordinat dan vektor\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ kolom warna, warna tersebut berlaku untuk setiap baris matriks.
+ Parameter >addpoints menambahkan titik-titik ke segmen garis pada plot data.
+\end{eulerttcomment}
+\begin{eulerprompt}
+>xdata=[1,1.5,2.5,3,4]; ydata=[3,3.1,2.8,2.9,2.7]; // data
+>plot2d(xdata,ydata,a=0.5,b=4.5,c=2.5,d=3.5,style="."); // garis
+>plot2d(xdata,ydata,>points,>add,style="o"): // tambahkan titik
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-082.png}
+\begin{eulerprompt}
+>p=polyfit(xdata,ydata,1); // hitung garis regresi
+>plot2d("polyval(p,x)",>add,color=red): // tambahkan plot garis regresi
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-083.png}
+\eulerheading{Menggambar Daerah yang Dibatasi Kurva}
+\begin{eulercomment}
+Plot data pada dasarnya adalah poligon. Kita juga dapat memplot kurva atau kurva berisi
+(diarsir/diwarnai).
+
+- filled=true mengisi area di dalam plot.\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ - style="...": Pilih dari "#", "/", "\(\backslash\)", "\(\backslash\)/".
+ - fillcolor: Lihat pilihan warna yang tersedia di atas.
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Warna isian ditentukan oleh argumen "fillcolor", dan parameter opsional \textless{}outline
+mencegah penggambaran garis batas untuk semua gaya kecuali gaya bawaan.
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,2pi,1000); // parameter untuk kurva
+>x=sin(t)*exp(t/pi); y=cos(t)*exp(t/pi); // x(t) dan y(t)
+>figure(1,2); aspect(16/9)
+>figure(1); plot2d(x,y,r=10); // gambar kurva
+>figure(2); plot2d(x,y,r=10,>filled,style="/",fillcolor=red); // isi area kurva
+>figure(0):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-084.png}
+\begin{eulercomment}
+Pada contoh berikut kita memplot sebuah elips berisi dan dua segi enam (heksagon) berisi
+menggunakan kurva tertutup dengan 6 titik dan gaya arsiran yang berbeda.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=linspace(0,2pi,1000); plot2d(sin(x),cos(x)*0.5,r=1,>filled,style="/"):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-085.png}
+\begin{eulerprompt}
+>t=linspace(0,2pi,6); ...
+>plot2d(cos(t),sin(t),>filled,style="/",fillcolor=red,r=1.2):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-086.png}
+\begin{eulerprompt}
+>t=linspace(0,2pi,6); plot2d(cos(t),sin(t),>filled,style="#"):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-087.png}
+\begin{eulercomment}
+Contoh lainnya adalah segi tujuh (septagon), yang kita buat menggunakan 7 titik pada
+lingkaran satuan.
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,2pi,7);  ...
+> plot2d(cos(t),sin(t),r=1,>filled,style="/",fillcolor=red):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-088.png}
+\begin{eulercomment}
+Berikut adalah himpunan nilai maksimum dari empat pertidaksamaan linear yang kurang
+dari atau sama dengan 3, yaitu A[k].v\textless{}=3 untuk semua baris matriks A. Agar sudut-sudutnya
+terlihat rapi, kita gunakan nilai n yang relatif besar.
+\end{eulercomment}
+\begin{eulerprompt}
+>A=[2,1;1,2;-1,0;0,-1];
+>function f(x,y) := max([x,y].A');
+>plot2d("f",r=4,level=[0;3],color=green,n=111):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-089.png}
+\begin{eulercomment}
+Keunggulan utama bahasa matriks adalah kemudahannya dalam membangkitkan tabel
+nilai fungsi.
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,2pi,1000); x=cos(3*t); y=sin(4*t);
+\end{eulerprompt}
+\begin{eulerttcomment}
+ Sekarang kita memiliki vektor nilai x dan y. Fungsi plot2d() dapat memplot nilai-nilai
+ ini sebagai kurva yang menghubungkan titik-titik tersebut. Plot ini juga dapat diberi
+ warna isian. Pada kasus ini hasilnya tampak menarik berkat aturan lilitan (winding rule)
+ yang digunakan untuk mengisi warna.
+\end{eulerttcomment}
+\begin{eulerprompt}
+>plot2d(x,y,<grid,<frame,>filled):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-090.png}
+\begin{eulercomment}
+Sebuah vektor interval dapat diplot terhadap nilai x sebagai daerah berisi di antara\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ batas bawah dan batas atas interval tersebut.
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Fitur ini bermanfaat untuk memplot galat (error) perhitungan, tetapi juga dapat\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ digunakan untuk memplot galat statistika.
+\end{eulerttcomment}
+\begin{eulerprompt}
+>t=0:0.1:1; ...
+> plot2d(t,interval(t-random(size(t)),t+random(size(t))),style="|");  ...
+> plot2d(t,t,add=true):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-091.png}
+\begin{eulercomment}
+Jika x adalah vektor terurut dan y adalah vektor interval, maka plot2d akan memplot
+rentang terisi dari interval-interval tersebut pada bidang. Gaya isiannya sama dengan
+gaya pada poligon.
+\end{eulercomment}
+\begin{eulerprompt}
+>t=-1:0.01:1; x=~t-0.01,t+0.01~; y=x^3-x;
+>plot2d(t,y):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-092.png}
+\begin{eulercomment}
+Kita juga dapat mengisi daerah nilai untuk fungsi tertentu. Untuk keperluan ini, level\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ harus berupa matriks berukuran 2xn. Baris pertama berisi batas bawah dan baris kedua
+ berisi batas atas.
+\end{eulerttcomment}
+\begin{eulerprompt}
+>expr := "2*x^2+x*y+3*y^4+y"; // mendefinisikan ekspresi f(x,y)
+>plot2d(expr,level=[0;1],style="-",color=blue): // 0 <= f(x,y) <= 1
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-093.png}
+\begin{eulerttcomment}
+ Kita juga dapat mengisi rentang nilai seperti:
+\end{eulerttcomment}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+-1 \le (x^2+y^2)^2-x^2+y^2 \le 0.
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("(x^2+y^2)^2-x^2+y^2",r=1.2,level=[-1;0],style="/"):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-094.png}
+\begin{eulerprompt}
+>plot2d("cos(x)","sin(x)^3",xmin=0,xmax=2pi,>filled,style="/"):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-095.png}
+\eulerheading{Grafik Fungsi Parametrik}
+\begin{eulercomment}
+Nilai-x tidak harus terurut. Pasangan (x,y) cukup mendeskripsikan sebuah kurva. Jika x
+terurut, kurva tersebut merupakan grafik suatu fungsi.
+
+Pada contoh berikut, kita memplot kurva spiral:
+
+\end{eulercomment}
+\begin{eulerformula}
+\[
+\gamma(t) = t \cdot (\cos(2\pi t),\sin(2\pi t))
+\]
+\end{eulerformula}
+\begin{eulercomment}
+Kita perlu menggunakan titik dalam jumlah yang sangat banyak agar tampilannya mulus,
+atau menggunakan fungsi adaptive() untuk mengevaluasi ekspresinya (lihat fungsi
+adaptive() untuk rincian lebih lanjut).
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,1,1000); ...
+>plot2d(t*cos(2*pi*t),t*sin(2*pi*t),r=1):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-096.png}
+\begin{eulercomment}
+Sebagai alternatif, dua buah ekspresi dapat digunakan untuk menggambar kurva. Perintah
+berikut menggambar kurva yang sama seperti di atas.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x*cos(2*pi*x)","x*sin(2*pi*x)",xmin=0,xmax=1,r=1):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-097.png}
+\begin{eulerprompt}
+>t=linspace(0,1,1000); r=exp(-t); x=r*cos(2pi*t); y=r*sin(2pi*t);
+>plot2d(x,y,r=1):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-098.png}
+\begin{eulercomment}
+Pada contoh berikutnya, kita memplot kurva:
+
+\end{eulercomment}
+\begin{eulerformula}
+\[
+\gamma(t) = (r(t) \cos(t), r(t) \sin(t))
+\]
+\end{eulerformula}
+\begin{eulercomment}
+dengan
+
+\end{eulercomment}
+\begin{eulerformula}
+\[
+r(t) = 1 + \dfrac{\sin(3t)}{2}.
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>t=linspace(0,2pi,1000); r=1+sin(3*t)/2; x=r*cos(t); y=r*sin(t); ...
+>plot2d(x,y,>filled,fillcolor=red,style="/",r=1.5):
+\end{eulerprompt}
+\eulerimg{14}{images/TugasAplikom4Anas25030630037-099.png}
+\eulerheading{Menggambar Grafik Bilangan Kompleks}
+\begin{eulercomment}
+Array bilangan kompleks juga dapat diplot, di mana titik-titik kisinya akan saling
+dihubungkan. Jika jumlah garis kisi ditentukan (atau berupa vektor garis kisi berukuran
+1x2) pada argumen cgrid, hanya garis-garis kisi tersebut yang akan ditampilkan.
+
+Matriks bilangan kompleks akan otomatis diplot sebagai kisi (grid) pada bidang kompleks.
+
+Pada contoh berikut, kita memplot bayangan lingkaran satuan di bawah fungsi eksponensial.
+Parameter cgrid menyembunyikan sebagian kurva kisi.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(); r=linspace(0,1,50); a=linspace(0,2pi,80)'; z=r*exp(I*a);...
+>plot2d(z,a=-1.25,b=1.25,c=-1.25,d=1.25,cgrid=10):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-100.png}
+\begin{eulerprompt}
+>aspect(1.25); r=linspace(0,1,50); a=linspace(0,2pi,200)'; z=r*exp(I*a);
+>plot2d(exp(z),cgrid=[40,10]):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-101.png}
+\begin{eulerprompt}
+>r=linspace(0,1,10); a=linspace(0,2pi,40)'; z=r*exp(I*a);
+>plot2d(exp(z),>points,>add):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-102.png}
+\begin{eulercomment}
+Vektor bilangan kompleks secara otomatis diplot sebagai kurva pada bidang kompleks
+dengan sumbu bagian riil dan bagian imajiner.
+
+Pada contoh ini, kita memplot lingkaran satuan dengan:
+
+\end{eulercomment}
+\begin{eulerformula}
+\[
+\gamma(t) = e^{it}
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>t=linspace(0,2pi,1000); ...
+>plot2d(exp(I*t)+exp(4*I*t),r=2):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-103.png}
+\eulerheading{Grafik Statistika (Statistical Plots)}
+\begin{eulercomment}
+Terdapat banyak fungsi yang dikhususkan untuk grafik statistika. Salah satu grafik yang
+sering digunakan adalah diagram kolom (column plot).
+
+Jumlah kumulatif dari nilai-nilai berdistribusi normal 0-1 menghasilkan gerak acak
+(random walk).
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(cumsum(randnormal(1,1000))):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-104.png}
+\begin{eulercomment}
+Menggunakan dua baris data akan menampilkan gerak acak dalam dua dimensi.
+\end{eulercomment}
+\begin{eulerprompt}
+>X=cumsum(randnormal(2,1000)); plot2d(X[1],X[2]):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-105.png}
+\begin{eulerprompt}
+>columnsplot(cumsum(random(10)),style="/",color=blue):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-106.png}
+\begin{eulercomment}
+Grafik ini juga dapat menampilkan string sebagai label.
+\end{eulercomment}
+\begin{eulerprompt}
+>months=["Jan","Feb","Mar","Apr","Mei","Jun", ...
+>  "Jul","Agu","Sep","Okt","Nov","Des"];
+>values=[10,12,12,18,22,28,30,26,22,18,12,8];
+>columnsplot(values,lab=months,color=red,style="-");
+>title("Suhu"):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-107.png}
+\begin{eulerprompt}
+>k=0:10;
+>plot2d(k,bin(10,k),>bar):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-108.png}
+\begin{eulerprompt}
+>plot2d(k,bin(10,k)); plot2d(k,bin(10,k),>points,>add):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-109.png}
+\begin{eulerprompt}
+>plot2d(normal(1000),normal(1000),>points,grid=6,style=".."):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-110.png}
+\begin{eulerprompt}
+>plot2d(normal(1,1000),>distribution,style="O"):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-111.png}
+\begin{eulerprompt}
+>plot2d("qnormal",0,5;2.5,0.5,>filled):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-112.png}
+\begin{eulercomment}
+Untuk memplot distribusi statistika eksperimental, Anda dapat menggunakan distribution=n
+pada plot2d.
+\end{eulercomment}
+\begin{eulerprompt}
+>w=randexponential(1,1000); // distribusi eksponensial
+>plot2d(w,>distribution): // atau distribution=n dengan n interval
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-113.png}
+\begin{eulercomment}
+Atau Anda dapat menghitung distribusinya dari data lalu memplot hasilnya dengan \textgreater{}bar
+di plot3d, atau menggunakan diagram kolom (column plot).
+\end{eulercomment}
+\begin{eulerprompt}
+>w=normal(1000); // distribusi normal 0-1
+>\{x,y\}=histo(w,10,v=[-6,-4,-2,-1,0,1,2,4,6]); // batas-batas interval v
+>plot2d(x,y,>bar):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-114.png}
+\begin{eulercomment}
+Fungsi statplot() mengatur gaya plot menggunakan string sederhana.
+\end{eulercomment}
+\begin{eulerprompt}
+>statplot(1:10,cumsum(random(10)),"b"):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-115.png}
+\begin{eulerprompt}
+>n=10; i=0:n; ...
+>plot2d(i,bin(n,i)/2^n,a=0,b=10,c=0,d=0.3); ...
+>plot2d(i,bin(n,i)/2^n,points=true,style="ow",add=true,color=blue):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-116.png}
+\begin{eulercomment}
+Selain itu, data dapat diplot sebagai batang (bar). Dalam hal ini, x harus terurut dan
+panjangnya satu elemen lebih banyak daripada y. Batang akan membentang dari x[i]
+hingga x[i+1] dengan tinggi y[i]. Jika x memiliki ukuran yang sama dengan y, maka x
+akan diperpanjang satu elemen dengan jarak interval terakhir.
+
+Gaya isian dapat digunakan persis seperti di atas.
+\end{eulercomment}
+\begin{eulerprompt}
+>n=10; k=bin(n,0:n); ...
+>plot2d(-0.5:n+0.5,k,bar=true,fillcolor=lightgray):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-117.png}
+\begin{eulercomment}
+Data untuk diagram batang (bar=1) dan histogram (histogram=1) dapat diberikan secara
+eksplisit melalui xv dan yv, atau dihitung dari distribusi empiris pada xv dengan
+\textgreater{}distribution (atau distribution=n). Histogram dari nilai xv akan dihitung secara
+otomatis dengan \textgreater{}histogram. Jika \textgreater{}even ditentukan, nilai xv akan dicacah dalam
+interval-interval bilangan bulat.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(normal(10000),distribution=50):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-118.png}
+\begin{eulerprompt}
+>k=0:10; m=bin(10,k); x=(0:11)-0.5; plot2d(x,m,>bar):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-119.png}
+\begin{eulerprompt}
+>columnsplot(m,k):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-120.png}
+\begin{eulerprompt}
+>plot2d(random(600)*6,histogram=6):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-121.png}
+\begin{eulercomment}
+Untuk distribusi, tersedia parameter distribution=n, yang mencacah nilai secara otomatis
+dan menampilkan distribusi relatifnya dengan n subinterval.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(normal(1,1000),distribution=10,style="\(\backslash\)/"):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-122.png}
+\begin{eulercomment}
+Dengan parameter even=true, perhitungan akan menggunakan interval bilangan bulat.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(intrandom(1,1000,10),distribution=10,even=true):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-123.png}
+\begin{eulercomment}
+Perhatikan bahwa ada banyak grafik statistika lain yang mungkin berguna. Silakan lihat
+tutorial mengenai statistika.
+\end{eulercomment}
+\begin{eulerprompt}
+>columnsplot(getmultiplicities(1:6,intrandom(1,6000,6))):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-124.png}
+\begin{eulerprompt}
+>plot2d(normal(1,1000),>distribution); ...
+>  plot2d("qnormal(x)",color=red,thickness=2,>add):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-125.png}
+\begin{eulercomment}
+Tersedia pula berbagai grafik khusus untuk statistika. Diagram kotak garis (boxplot)
+menampilkan kuartil dari suatu distribusi beserta pencilan (outlier). Berdasarkan definisi,
+pencilan dalam boxplot adalah data yang nilainya melampaui 1,5 kali jangkauan antar-
+kuartil (50\% data bagian tengah).
+\end{eulercomment}
+\begin{eulerprompt}
+>M=normal(5,1000); boxplot(quartiles(M)):
+\end{eulerprompt}
+\eulerimg{21}{images/TugasAplikom4Anas25030630037-126.png}
+\eulerheading{Fungsi Implisit}
+\begin{eulercomment}
+Plot implisit menampilkan garis ketinggian (level lines) yang memenuhi f(x,y)=level, di
+mana "level" dapat berupa nilai tunggal atau vektor nilai. Jika level="auto", akan dibuat
+sebanyak nc garis ketinggian yang tersebar merata antara nilai minimum dan maksimum
+fungsi. Warna yang lebih gelap atau lebih terang dapat ditambahkan dengan \textgreater{}hue untuk
+menunjukkan nilai fungsi. Untuk fungsi implisit, xv harus berupa fungsi atau ekspresi dari
+parameter x dan y, atau sebagai alternatif, xv dapat berupa matriks nilai.
+
+Euler dapat menandai garis-garis ketinggian:
+
+\end{eulercomment}
+\begin{eulerformula}
+\[
+f(x,y) = c
+\]
+\end{eulerformula}
+\begin{eulercomment}
+dari sembarang fungsi.
+
+Untuk menggambar himpunan f(x,y)=c bagi satu atau beberapa konstanta c, Anda dapat
+menggunakan plot2d() dengan fitur plot implisit pada bidang. Parameter untuk c adalah
+level=c, dengan c dapat berupa vektor garis ketinggian. Selain itu, skema warna dapat
+digambar di latar belakang untuk menunjukkan nilai fungsi pada setiap titik plot.
+Parameter "n" menentukan kehalusan (resolusi) plot.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(1.5); 
+>plot2d("x^2+y^2-x*y-x",r=1.5,level=0,contourcolor=red):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-127.png}
+\begin{eulerprompt}
+>expr := "2*x^2+x*y+3*y^4+y"; // mendefinisikan ekspresi f(x,y)
+>plot2d(expr,level=0): // Penyelesaian dari f(x,y)=0
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-128.png}
+\begin{eulerprompt}
+>plot2d(expr,level=0:0.5:20,>hue,contourcolor=white,n=200): // bagus
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-129.png}
+\begin{eulerprompt}
+>plot2d(expr,level=0:0.5:20,>hue,>spectral,n=200,grid=4): // lebih bagus
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-130.png}
+\begin{eulercomment}
+Cara ini juga berlaku untuk plot data. Namun, Anda harus menentukan rentang untuk\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ label sumbunya.
+\end{eulerttcomment}
+\begin{eulerprompt}
+>x=-2:0.05:1; y=x'; z=expr(x,y);
+>plot2d(z,level=0,a=-1,b=2,c=-2,d=1,>hue):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-131.png}
+\begin{eulerprompt}
+>plot2d("x^3-y^2",>contour,>hue,>spectral):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-132.png}
+\begin{eulerprompt}
+>plot2d("x^3-y^2",level=0,contourwidth=3,>add,contourcolor=red):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-133.png}
+\begin{eulerprompt}
+>z=z+normal(size(z))*0.2;
+>plot2d(z,level=0.5,a=-1,b=2,c=-2,d=1):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-134.png}
+\begin{eulerprompt}
+>plot2d(expr,level=[0:0.2:5;0.05:0.2:5.05],color=lightgray):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-135.png}
+\begin{eulerprompt}
+>plot2d("x^2+y^3+x*y",level=1,r=4,n=100):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-136.png}
+\begin{eulerprompt}
+>plot2d("x^2+2*y^2-x*y",level=0:0.1:10,n=100,contourcolor=white,>hue):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-137.png}
+\begin{eulercomment}
+Kita juga dapat mengisi daerah himpunan:
+
+\end{eulercomment}
+\begin{eulerformula}
+\[
+a \le f(x,y) \le b
+\]
+\end{eulerformula}
+\begin{eulercomment}
+menggunakan rentang level.
+
+Daerah nilai untuk fungsi tertentu dapat diisi dengan menjadikan level sebagai matriks
+berukuran 2xn. Baris pertama merupakan batas bawah dan baris kedua berisi batas atas.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(expr,level=[0;1],style="-",color=blue): // 0 <= f(x,y) <= 1
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-138.png}
+\begin{eulercomment}
+Plot implisit juga dapat menampilkan beberapa rentang level sekaligus. Untuk itu, level
+harus berupa matriks interval berukuran 2xn, dengan baris pertama berisi awal dan baris
+kedua berisi akhir dari setiap interval. Sebagai alternatif, vektor baris sederhana dapat
+digunakan untuk level, dan parameter dl akan memperluas nilai level menjadi interval.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^4+y^4",r=1.5,level=[0;1],color=blue,style="/"):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-139.png}
+\begin{eulerprompt}
+>plot2d("x^2+y^3+x*y",level=[0,2,4;1,3,5],style="/",r=2,n=100):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-140.png}
+\begin{eulerprompt}
+>plot2d("x^2+y^3+x*y",level=-10:20,r=2,style="-",dl=0.1,n=100):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-141.png}
+\begin{eulerprompt}
+>plot2d("sin(x)*cos(y)",r=pi,>hue,>levels,n=100):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-142.png}
+\begin{eulercomment}
+Kita juga dapat menandai daerah:
+
+\end{eulercomment}
+\begin{eulerformula}
+\[
+a \le f(x,y) \le b.
+\]
+\end{eulerformula}
+\begin{eulercomment}
+Hal ini dilakukan dengan menambahkan level yang memiliki dua baris.
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("(x^2+y^2-1)^3-x^2*y^3",r=1.3, ...
+>  style="#",color=red,<outline, ...
+>  level=[-2;0],n=100):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-143.png}
+\begin{eulercomment}
+Kita dapat menentukan suatu nilai level tertentu. Misalnya, kita dapat memplot himpunan
+penyelesaian dari persamaan seperti:
+
+\end{eulercomment}
+\begin{eulerformula}
+\[
+x^3-xy+x^2y^2=6
+\]
+\end{eulerformula}
+\begin{eulerprompt}
+>plot2d("x^3-x*y+x^2*y^2",r=6,level=1,n=100):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-144.png}
+\begin{eulerprompt}
+>function starplot1 (v, style="/", color=green, lab=none) ...
+\end{eulerprompt}
+\begin{eulerudf}
+    if !holding() then clg; endif;
+    w=window(); window(0,0,1024,1024);
+    h=holding(1);
+    r=max(abs(v))*1.2;
+    setplot(-r,r,-r,r);
+    n=cols(v); t=linspace(0,2pi,n);
+    v=v|v[1]; c=v*cos(t); s=v*sin(t);
+    cl=barcolor(color); st=barstyle(style);
+    loop 1 to n
+      polygon([0,c[#],c[#+1]],[0,s[#],s[#+1]],1);
+      if lab!=none then
+        rlab=v[#]+r*0.1;
+        \{col,row\}=toscreen(cos(t[#])*rlab,sin(t[#])*rlab);
+        ctext(""+lab[#],col,row-textheight()/2);
+      endif;
+    end;
+    barcolor(cl); barstyle(st);
+    holding(h);
+    window(w);
+  endfunction
+\end{eulerudf}
+\begin{eulercomment}
+Di sini tidak terdapat kisi maupun tanda skala sumbu. Selain itu, kita menggunakan
+seluruh area jendela untuk plot.
+
+Kita memanggil reset sebelum menguji plot ini untuk mengembalikan pengaturan bawaan
+grafik. Langkah ini tidak wajib jika Anda yakin plot Anda sudah berjalan dengan baik.
+\end{eulercomment}
+\begin{eulerprompt}
+>reset; starplot1(normal(1,10)+5,color=red,lab=1:10):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-145.png}
+\begin{eulercomment}
+Terkadang, Anda mungkin ingin menggambar sesuatu yang belum dapat dilakukan secara
+langsung oleh plot2d, namun hampir bisa.
+
+Pada fungsi berikut, kita membuat plot impuls logaritmik. Fungsi plot2d dapat membuat
+plot logaritmik, tetapi tidak untuk batang impuls.
+\end{eulercomment}
+\begin{eulerprompt}
+>function logimpulseplot1 (x,y) ...
+\end{eulerprompt}
+\begin{eulerudf}
+    \{x0,y0\}=makeimpulse(x,log(y)/log(10));
+    plot2d(x0,y0,>bar,grid=0);
+    h=holding(1);
+    frame();
+    xgrid(ticks(x));
+    p=plot();
+    for i=-10 to 10;
+      if i<=p[4] and i>=p[3] then
+         ygrid(i,yt="10^"+i);
+      endif;
+    end;
+    holding(h);
+  endfunction
+\end{eulerudf}
+\begin{eulercomment}
+Mari kita uji fungsi tersebut dengan nilai-nilai yang berdistribusi eksponensial.
+\end{eulercomment}
+\begin{eulerprompt}
+>aspect(1.5); x=1:10; y=-log(random(size(x)))*200; ...
+>logimpulseplot1(x,y):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-146.png}
+\begin{eulercomment}
+Mari kita animasikan sebuah kurva 2D menggunakan plot langsung. Perintah plot(x,y)
+cukup menggambar kurva ke dalam jendela plot, sedangkan setplot(a,b,c,d) mengatur
+jendela tersebut.
+
+Fungsi wait(0) memaksa plot segera tampil pada jendela grafik. Tanpa perintah ini,
+penggambaran ulang hanya terjadi pada selang waktu yang jarang.
+\end{eulercomment}
+\begin{eulerprompt}
+>function animliss (n,m) ...
+\end{eulerprompt}
+\begin{eulerudf}
+  t=linspace(0,2pi,500);
+  f=0;
+  c=framecolor(0);
+  l=linewidth(2);
+  setplot(-1,1,-1,1);
+  repeat
+    clg;
+    plot(sin(n*t),cos(m*t+f));
+    wait(0);
+    if testkey() then break; endif;
+    f=f+0.02;
+  end;
+  framecolor(c);
+  linewidth(l);
+  endfunction
+\end{eulerudf}
+\begin{eulercomment}
+Tekan tombol apa saja untuk menghentikan animasi ini.
+\end{eulercomment}
+\begin{eulerprompt}
+>animliss(2,3); // lihat hasilnya, jika sudah puas, tekan ENTER
+\end{eulerprompt}
+\eulerheading{Grafik Logaritmik (Logarithmic Plots)}
+\begin{eulercomment}
+EMT menggunakan parameter "logplot" untuk skala logaritmik.\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ Grafik logaritmik dapat dibuat menggunakan skala logaritmik pada sumbu-y dengan
+\end{eulerttcomment}
+\begin{eulercomment}
+logplot=1, pada sumbu-x dan sumbu-y dengan logplot=2, atau pada sumbu-x dengan
+logplot=3.
+
+\end{eulercomment}
+\begin{eulerttcomment}
+ - logplot=1: y-logaritmik
+  - logplot=2: x-y-logaritmik
+  - logplot=3: x-logaritmik
+\end{eulerttcomment}
+\begin{eulerprompt}
+>plot2d("exp(x^3-x)*x^2",1,5,logplot=1):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-147.png}
+\begin{eulerprompt}
+>plot2d("exp(x+sin(x))",0,100,logplot=1):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-148.png}
+\begin{eulerprompt}
+>plot2d("exp(x+sin(x))",10,100,logplot=2):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-149.png}
+\begin{eulerprompt}
+>plot2d("gamma(x)",1,10,logplot=1):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-150.png}
+\begin{eulerprompt}
+>plot2d("log(x*(2+sin(x/100)))",10,1000,logplot=3):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-151.png}
+\begin{eulercomment}
+Hal ini juga berlaku untuk plot data.
+\end{eulercomment}
+\begin{eulerprompt}
+>x=10^(1:20); y=x^2-x;
+>plot2d(x,y,logplot=2):
+\end{eulerprompt}
+\eulerimg{17}{images/TugasAplikom4Anas25030630037-152.png}
+\eulerheading{Rujukan Lengkap Fungsi plot2d()}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerttcomment}
+   function plot2d (xv, yv, btest, a, b, c, d, xmin, xmax, r, n,  ..
+   logplot, grid, frame, framecolor, square, color, thickness, style, ..
+   auto, add, user, delta, points, addpoints, pointstyle, bar, histogram,  ..
+   distribution, even, steps, own, adaptive, hue, level, contour,  ..
+   nc, filled, fillcolor, outline, title, xl, yl, maps, contourcolor, ..
+   contourwidth, ticks, margin, clipping, cx, cy, insimg, spectral,  ..
+   cgrid, vertical, smaller, dl, niveau, levels)
+\end{eulerttcomment}
+\begin{eulercomment}
+Fungsi plot serbaguna untuk grafik pada bidang datar (plot 2D). Fungsi ini dapat
+membuat plot fungsi satu variabel, plot data, kurva pada bidang, diagram batang, kisi
+bilangan kompleks, dan plot implisit dari fungsi dua variabel.
+
+Parameter:
+\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ x,y       : persamaan, fungsi, atau vektor data
+ a,b,c,d   : Area plot (bawaan a=-2, b=2)
+ r         : jika r diatur, maka a=cx-r, b=cx+r, c=cy-r, d=cy+r
+             r dapat berupa vektor [rx,ry] atau vektor [rx1,rx2,ry1,ry2].
+ xmin,xmax : rentang parameter untuk kurva
+ auto      : Menentukan rentang sumbu-y secara otomatis (bawaan)
+ square    : jika bernilai true, berusaha mempertahankan rentang sumbu x-y yang persegi
+ n         : jumlah interval (bawaannya adaptif)
+ grid      : 0 = tanpa kisi dan label,
+             1 = sumbu saja,
+             2 = kisi normal (lihat penjelasan jumlah garis kisi di bawah)
+             3 = sumbu di dalam
+             4 = tanpa kisi
+             5 = kisi penuh termasuk margin
+             6 = tanda skala pada bingkai
+             7 = sumbu saja
+             8 = sumbu saja, sub-tanda skala
+ frame     : 0 = tanpa bingkai
+ framecolor: warna bingkai dan kisi
+ margin    : bilangan antara 0 dan 0,4 untuk margin di sekeliling plot
+ color     : Warna kurva. Jika berupa vektor warna, warna tersebut akan digunakan
+             untuk setiap baris pada matriks plot. Untuk plot titik, parameter ini harus
+             berupa vektor kolom. Jika vektor baris atau matriks penuh warna digunakan
+             untuk plot titik, warna tersebut akan diterapkan untuk setiap titik data.
+ thickness : ketebalan garis kurva
+             Nilai ini dapat kurang dari 1 untuk garis yang sangat tipis.
+ style     : Gaya plot untuk garis, penanda titik, dan arsiran isian.
+             Untuk titik gunakan:
+             "[]", "<>", ".", "..", "...",
+             "*", "+", "|", "-", "o"
+             "[]#", "<>#", "o#" (bentuk terisi)
+             "[]w", "<>w", "ow" (tidak transparan)
+             Untuk garis gunakan:
+             "-", "--", "-.", ".", ".-.", "-.-", "->"
+             Untuk poligon terisi atau diagram batang gunakan:
+             "#", "#O", "O", "/", "\(\backslash\)", "\(\backslash\)/",
+             "+", "|", "-", "t"
+ points    : memplot titik-titik tunggal alih-alih segmen garis
+ addpoints : jika bernilai true, memplot segmen garis beserta titik-titiknya
+ add       : menambahkan plot ke plot yang sudah ada
+ user      : mengaktifkan interaksi pengguna untuk fungsi
+ delta     : ukuran langkah untuk interaksi pengguna
+ bar       : diagram batang (x adalah batas interval, y adalah nilai interval)
+ histogram : memplot frekuensi x dalam n subinterval
+ distribution=n : memplot distribusi x dengan n subinterval
+ even      : menggunakan nilai bilangan bulat untuk histogram otomatis
+ steps     : memplot fungsi sebagai fungsi tangga (steps=1,2)
+ adaptive  : menggunakan plot adaptif (n adalah jumlah langkah minimum)
+ level     : memplot garis ketinggian dari fungsi implisit dua variabel
+ outline   : menggambar garis batas dari rentang level
+\end{eulerttcomment}
+\begin{eulercomment}
+\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ Jika nilai level berupa matriks 2xn, rentang level akan digambar dengan warna
+ menggunakan gaya isian yang diberikan. Jika outline bernilai true, garis batasnya
+ akan digambar menggunakan warna kontur. Dengan fitur ini, daerah nilai f(x,y)
+ di antara batas tertentu dapat ditandai.
+\end{eulerttcomment}
+\begin{eulercomment}
+\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ hue       : menambahkan gradasi warna pada plot level untuk menunjukkan nilai fungsi
+ contour   : Menggunakan plot level dengan garis ketinggian otomatis
+ nc        : jumlah garis ketinggian otomatis
+ title     : judul plot (bawaan "")
+ xl, yl    : label untuk sumbu-x dan sumbu-y
+ smaller   : jika >0, akan ada lebih banyak ruang di sebelah kiri untuk label
+ vertical  :
+   Mengaktifkan atau menonaktifkan label vertikal. Parameter ini mengubah variabel
+   global verticallabels secara lokal untuk satu plot. Nilai 1 hanya mengatur teks
+   vertikal, sedangkan nilai 2 menggunakan label angka vertikal pada sumbu-y.
+ filled    : mengisi area plot suatu kurva
+ fillcolor : warna isian untuk diagram batang dan kurva berisi
+ outline   : garis batas untuk poligon berisi
+ logplot   : mengatur plot logaritmik
+             1 = logplot pada sumbu-y,
+             2 = logplot pada sumbu-xy,
+             3 = logplot pada sumbu-x
+ own       :
+   Sebuah string yang menunjuk ke rutin plot buatan sendiri. Dengan >user, Anda akan
+   mendapatkan interaksi pengguna yang sama seperti pada plot2d. Rentang akan diatur
+   sebelum setiap pemanggilan fungsi Anda.
+ maps      : memetakan ekspresi (0 lebih cepat), fungsi selalu dipetakan secara otomatis
+ contourcolor : warna garis kontur
+ contourwidth : ketebalan garis kontur
+ clipping  : mengaktifkan/menonaktifkan pemotongan (clipping) tepi plot (bawaan true)
+ title     :
+   Digunakan untuk mendeskripsikan plot. Judul akan muncul di atas plot. Selain itu,
+   label untuk sumbu-x dan sumbu-y dapat ditambahkan dengan xl="string" atau
+   yl="string". Label lain dapat ditambahkan menggunakan fungsi label() atau labelbox().
+   Judul dapat berupa string Unicode atau gambar dari rumus LaTeX.
+ cgrid     :
+   Menentukan jumlah garis kisi untuk plot kisi kompleks. Nilainya sebaiknya merupakan
+   faktor pembagi dari ukuran matriks dikurangi 1 (jumlah subinterval). cgrid dapat
+   berupa vektor [cx,cy].
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Ikhtisar (Overview)
+
+Fungsi ini dapat menggambar:
+
+- ekspresi, koleksi panggilan (call collections), atau fungsi satu variabel,\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ - kurva parametrik,
+ - data x terhadap data y,
+ - fungsi implisit,
+ - diagram batang,
+ - kisi bilangan kompleks,
+ - poligon.
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Jika fungsi atau ekspresi untuk xv diberikan, plot2d() akan menghitung nilai-nilainya\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ dalam rentang yang ditentukan menggunakan fungsi atau ekspresi tersebut. Ekspresi
+ tersebut harus berupa ekspresi dalam variabel x. Rentangnya harus didefinisikan pada
+ parameter a dan b, kecuali jika rentang bawaan [-2,2] yang digunakan. Rentang sumbu-y
+ akan dihitung secara otomatis, kecuali c dan d ditentukan, atau jari-jari r diberikan,
+ yang menghasilkan rentang [-r,r] untuk sumbu x dan y. Untuk plot fungsi, plot2d secara
+ bawaan akan menggunakan evaluasi adaptif. Untuk mempercepat proses plot pada fungsi
+ yang rumit, matikan fitur ini dengan <adaptive, dan secara opsional kurangi jumlah
+ interval n. Selain itu, plot2d() secara bawaan menggunakan pemetaan (mapping), yakni
+ menghitung plot elemen demi elemen. Jika ekspresi atau fungsi Anda sudah dapat
+ menangani input vektor x, Anda dapat mematikannya dengan <maps agar evaluasi
+ berlangsung lebih cepat.
+\end{eulerttcomment}
+\begin{eulercomment}
+
+Perhatikan bahwa plot adaptif selalu dihitung elemen demi elemen.\\
+\end{eulercomment}
+\begin{eulerttcomment}
+ Jika fungsi atau ekspresi ditentukan untuk xv maupun yv, plot2d() akan menggambar
+ kurva dengan nilai xv sebagai koordinat-x dan nilai yv sebagai koordinat-y. Dalam
+ kasus ini, rentang parameter harus didefinisikan menggunakan xmin dan xmax. Ekspresi
+ yang berada di dalam tanda kutip (string) harus selalu menggunakan variabel parameter x.
+\end{eulerttcomment}
+\eulersubheading{1. Gambarkan kurva Daun Descartes (Folium of Descartes) beserta garis asimtot miringnya pada bidang koordinat:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+x^3 + y^3 - 3axy = 0 \quad (\text{untuk } a = 1), \qquad \text{Asimtot: } x + y + 1 = 0
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^3+y^3-3*x*y",r=2.5,level=0,contourcolor=blue,contourwidth=2,grid=6,title="1. Folium of Descartes"); plot2d("-x-1",color=red,style="--",>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-153.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva biru membentuk simpul tertutup di kuadran pertama dengan puncak simetri di (3/2, 3/2) dan titik potong diri di (0,0), sementara kedua lengannya mendekati garis asimtot merah putus-putus y = -x - 1.
+
+\end{eulercomment}
+\eulersubheading{2. Bandingkan kurva Kardioida dan kurva Limacon bersimpul dalam pada satu bidang koordinat untuk 0 \le \theta \le 2\pi:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+r_1(\theta) = 1 + \cos(\theta), \qquad r_2(\theta) = \frac{1}{2} + \cos(\theta)
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,2*pi,1000); r1=1+cos(t); r2=0.5+cos(t); plot2d(r1*cos(t),r1*sin(t),a=-0.8,b=2.3,c=-1.5,d=1.5,color=red,thickness=2,grid=6,title="2. Kardioida vs Limacon"); plot2d(r2*cos(t),r2*sin(t),color=blue,style="--",>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-154.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva merah membentuk bangun hati (kardioida) dengan titik lancip di (0,0), sedangkan kurva biru membentuk limacon dengan simpul dalam karena r\_2 bernilai negatif pada selang 2*pi/3 \textless{} theta \textless{} 4*pi/3.
+
+\end{eulercomment}
+\eulersubheading{3. Gambarkan kurva Sikloid (lintasan titik pada tepi roda berjari-jari R = 1 yang menggelinding tanpa selip selama 0 \le t \le 4\pi):}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+x(t) = R(t - \sin t), \quad y(t) = R(1 - \cos t) \quad (R = 1)
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,4*pi,1000); plot2d(t-sin(t),1-cos(t),a=0,b=4*pi,c=-0.5,d=2.5,color=blue,thickness=2,grid=6,title="3. Kurva Sikloid"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-155.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Grafik membentuk dua lengkungan identik yang menyentuh sumbu-x dengan sudut lancip pada kelipatan 2*pi dan mencapai ketinggian puncak 2R = 2 di t = pi dan t = 3*pi.
+
+\end{eulercomment}
+\eulersubheading{4. Gambarlah kurva Astroid berarsir di dalam lingkaran berjari-jari a = 2:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+x^{2/3} + y^{2/3} = a^{2/3} \iff \begin{cases} x(t) = a\cos^3(t) \\ y(t) = a\sin^3(t) \end{cases}, \quad a = 2
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,2*pi,1000); a=2; plot2d(a*cos(t)^3,a*sin(t)^3,r=2.3,>filled,style="/",fillcolor=lightblue,color=blue,thickness=2,grid=6,title="4. Kurva Astroid"); plot2d(a*cos(t),a*sin(t),color=red,style="--",>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-156.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva biru berarsir membentuk bintang cekung berujung empat yang menyinggung lingkaran merah putus-putus x\textasciicircum{}2 + y\textasciicircum{}2 = 4 tepat di keempat titik perpotongan sumbu koordinat.
+
+\end{eulercomment}
+\eulersubheading{5. Gambarlah kurva Lemniskat Bernoulli beserta kedua titik fokusnya F_1(-1,0) dan F_2(1,0):}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+(x^2 + y^2)^2 = 2a^2(x^2 - y^2) \quad (\text{untuk } a = 1)
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("(x^2+y^2)^2-2*(x^2-y^2)",a=-1.8,b=1.8,c=-1,d=1,level=0,contourcolor=blue,contourwidth=2,grid=6,title="5. Lemniskat Bernoulli"); plot2d([-1,1],[0,0],>points,style="o#",color=red,>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-157.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva implisit membentuk pita tertutup menyerupai angka delapan tidur (simbol tak hingga) yang simetris terhadap kedua sumbu dengan titik fokus F1(-1,0) dan F2(1,0) di dalam kedua kelopaknya.
+
+\end{eulercomment}
+\eulersubheading{6. Gambarkan figur Lissajous untuk dua gelombang harmonik tegak lurus dengan rasio frekuensi 3:4 dan beda fase \delta = \pi/2:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+x(t) = \sin\left(3t + \frac{\pi}{2}\right), \quad y(t) = \sin(4t), \quad t \in [0, 2\pi]
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,2*pi,1500); plot2d(sin(3*t+pi/2),sin(4*t),r=1.2,color=green,thickness=2,grid=6,title="6. Figur Lissajous 3:4"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-158.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva hijau membentuk anyaman simetris di dalam kotak [-1, 1] x [-1, 1] dengan 3 titik singgung pada batas horizontal dan 4 titik singgung pada batas vertikal.
+
+\end{eulercomment}
+\eulersubheading{7. Gambarlah Kurva Kupu-Kupu (Butterfly Curve) dalam koordinat polar untuk 0 \le t \le 12\pi:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+r(t) = e^{\sin t} - 2\cos(4t) + \sin^5\left(\frac{2t - \pi}{24}\right)
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,12*pi,6000); rbf=exp(sin(t))-2*cos(4*t)+sin((2*t-pi)/24)^5; plot2d(rbf*cos(t),rbf*sin(t),a=-4,b=4,c=-3.5,d=4.5,color=blue,thickness=1,grid=6,title="7. Butterfly Curve"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-159.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Grafik polar dalam 6 putaran penuh menghasilkan siluet sayap kupu-kupu simetris dengan pola garis berlapis di bagian dalam sayap akibat suku sin\textasciicircum{}5((2t - pi)/24).
+
+\end{eulercomment}
+\eulersubheading{8. Gambarkan kurva osilasi sinus topologis f(x) = x \sin(1/x) di sekitar x = 0 beserta kedua garis batas selubungnya:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+f(x) = x \sin\left(\frac{1}{x}\right), \quad -|x| \le x\sin\left(\frac{1}{x}\right) \le |x|
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x*sin(1/x)",a=-0.4,b=0.4,c=-0.45,d=0.45,<adaptive,n=8000,color=blue,grid=6,title="8. Osilasi Terjepit x*sin(1/x)"); plot2d(["x","-x"],color=[red,red],style=["--","--"],>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-160.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Frekuensi gelombang biru meningkat tak terbatas saat mendekati x = 0, namun amplitudonya terjepit di antara garis merah y = x dan y = -x sehingga limitnya menuju 0.
+
+\end{eulercomment}
+\eulersubheading{9. Bandingkan grafik kurva Katenari y = \cosh(x) dengan kurva parabola hampiran Taylor orde duanya:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+y_1 = \cosh(x) = \frac{e^x + e^{-x}}{2}, \qquad y_2 = 1 + \frac{x^2}{2}
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(["cosh(x)","1+x^2/2"],a=-2.5,b=2.5,c=0.5,d=6.5,color=[blue,red],style=["-","--"],thickness=[2,2],grid=6,title="9. Kurva Katenari vs Parabola"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-161.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kedua kurva berimpit di sekitar titik puncak (0, 1), tetapi untuk \textbar{}x\textbar{} \textgreater{} 1 kurva katenari biru naik jauh lebih curam daripada parabola merah.
+
+\end{eulercomment}
+\eulersubheading{10. Gambarlah kurva Epitrokoid (Spirograph) dengan jari-jari lingkaran tetap R = 5, roda menggelinding r = 3, dan jarak pena d = 5:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+\begin{cases} x(t) = (R + r)\cos t - d\cos\left(\frac{R+r}{r}t\right) \\ y(t) = (R + r)\sin t - d\sin\left(\frac{R+r}{r}t\right) \end{cases}, \quad t \in [0, 6\pi]
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>R=5; r=3; d=5; t=linspace(0,6*pi,2000); plot2d((R+r)*cos(t)-d*cos(((R+r)/r)*t),(R+r)*sin(t)-d*sin(((R+r)/r)*t),r=14,color=blue,thickness=1.5,grid=6,title="10. Kurva Epitrokoid"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-162.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Roda kecil mengelilingi lingkaran tetap sebanyak 3 putaran penuh (6*pi radian) dan membentuk pola bintang simetris dengan 8 simpul dalam dan 8 kelopak luar.
+
+\end{eulercomment}
+\eulersubheading{11. Gambarkan kurva distribusi normal baku \phi(z) dan arsir luas daerah di bawah kurva pada selang [-2, 2]:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+\phi(z) = \frac{1}{\sqrt{2\pi}} e^{-z^2/2}, \qquad P(-2 \le Z \le 2) = \int_{-2}^{2} \phi(z)\,dz
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>xall=linspace(-4,4,500); yall=(1/sqrt(2*pi))*exp(-xall^2/2); xsub=linspace(-2,2,300); ysub=(1/sqrt(2*pi))*exp(-xsub^2/2); plot2d(xall,yall,a=-4,b=4,c=0,d=0.45,color=blue,thickness=2,grid=6,title="11. Distribusi Normal Baku [-2, 2]"); plot2d([-2,xsub,2],[0,ysub,0],>filled,style="/",fillcolor=lightblue,<outline,>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-163.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva lonceng simetris mencapai puncak 0,3989 di z = 0, dengan wilayah arsir biru muda di antara z = -2 dan z = 2 yang merepresentasikan 95,45\% total luas distribusi.
+
+\end{eulercomment}
+\eulersubheading{12. Gambarkan kurva hati aljabar berderajat enam dalam bentuk implisit beserta arsirannya:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+(x^2 + y^2 - 1)^3 - x^2 y^3 = 0
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("(x^2+y^2-1)^3-x^2*y^3",r=1.4,level=[-3;0],style="#",color=red,<outline,grid=6,title="12. Kurva Hati Aljabar"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-164.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Daerah pertidaksamaan (x\textasciicircum{}2 + y\textasciicircum{}2 - 1)\textasciicircum{}3 - x\textasciicircum{}2*y\textasciicircum{}3 \textless{}= 0 terisi warna merah dengan lekukan tajam di (0, 1) dan ujung lancip di (0, -1).
+
+\end{eulercomment}
+\eulersubheading{13. Gambarkan kurva Nefroid (Nephroid / kurva berbentuk ginjal) untuk parameter 0 \le t \le 2\pi dengan a = 1:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+x(t) = a(3\cos t - \cos 3t), \quad y(t) = a(3\sin t - \sin 3t)
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,2*pi,1000); plot2d(3*cos(t)-cos(3*t),3*sin(t)-sin(3*t),r=4.5,color=red,thickness=2,grid=6,title="13. Kurva Nefroid"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-165.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva membentuk bangun tertutup menyerupai ginjal dengan dua titik lancip (cusp) yang menghadap ke dalam pada koordinat (-2, 0) dan (2, 0).
+
+\end{eulercomment}
+\eulersubheading{14. Gambarkan kurva Deltoid (Hiposikloid Tiga Puncak) di dalam lingkaran berjari-jari 3a = 3:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+x(t) = 2a\cos t + a\cos 2t, \quad y(t) = 2a\sin t - a\sin 2t \quad (a = 1)
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,2*pi,1000); plot2d(2*cos(t)+cos(2*t),2*sin(t)-sin(2*t),r=3.3,>filled,style="\(\backslash\)",fillcolor=lightgreen,color=green,thickness=2,grid=6,title="14. Kurva Deltoid"); plot2d(3*cos(t),3*sin(t),color=black,style="--",>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-166.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva hijau berarsir membentuk segitiga cekung bersudut lancip tiga yang menyinggung lingkaran luar berjari-jari 3 di tiga titik simetris.
+
+\end{eulercomment}
+\eulersubheading{15. Gambarkan Kurva Penyihir Agnesi (Witch of Agnesi) beserta lingkaran pembangkitnya dengan diameter a = 2:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+y = \frac{a^3}{x^2 + a^2} \quad (a = 2), \qquad \text{Lingkaran: } x^2 + (y - 1)^2 = 1
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,2*pi,500); plot2d("8/(x^2+4)",a=-5,b=5,c=-0.5,d=2.5,color=blue,thickness=2,grid=6,title="15. Witch of Agnesi"); plot2d(cos(t),1+sin(t),color=red,style="--",>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-167.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva lonceng biru memuncak di (0, 2) tepat di puncak lingkaran merah berjari-jari 1, lalu melandai simetris mendekati asimtot sumbu-x (y = 0) saat x menuju tak hingga.
+
+\end{eulercomment}
+\eulersubheading{16. Gambarkan kurva Traktriks (Tractrix / kurva seret benda dengan tali sepanjang a = 2):}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+x(t) = a\left(\ln\tan\frac{t}{2} + \cos t\right), \quad y(t) = a\sin t, \quad t \in [0.15, \pi - 0.15]
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0.15,pi-0.15,1000); a=2; plot2d(a*(log(tan(t/2))+cos(t)),a*sin(t),a=-4,b=4,c=-0.5,d=2.5,color=blue,thickness=2,grid=6,title="16. Kurva Traktriks"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-168.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva memiliki titik lancip di puncak (0, 2) dan turun simetris ke kiri maupun kanan mendekati sumbu-x secara asimtotik, dengan panjang garis singgung dari kurva ke sumbu-x selalu konstan sama dengan 2.
+
+\end{eulercomment}
+\eulersubheading{17. Gambarkan Spiral Logaritmik (Spira Mirabilis) dalam koordinat polar untuk -4\pi \le \theta \le 4\pi:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+r(\theta) = 0.2 \, e^{0.15\theta}
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(-4*pi,4*pi,2000); rlog=0.2*exp(0.15*t); plot2d(rlog*cos(t),rlog*sin(t),r=1.4,color=blue,thickness=2,grid=6,title="17. Spiral Logaritmik"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-169.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Jarak antar putaran spiral membesar secara eksponensial seiring bertambahnya sudut theta, mempertahankan sudut potong yang selalu konstan terhadap setiap garis radial dari titik pusat.
+
+\end{eulercomment}
+\eulersubheading{18. Gambarkan Spiral Fermat (Parabolic Spiral) yang memiliki dua cabang simetris untuk 0 \le \theta \le 6\pi:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+r^2 = \theta \iff r_1(\theta) = \sqrt{\theta}, \quad r_2(\theta) = -\sqrt{\theta}
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,6*pi,1500); rf=sqrt(t); plot2d(rf*cos(t),rf*sin(t),r=4.6,color=blue,thickness=2,grid=6,title="18. Spiral Fermat"); plot2d(-rf*cos(t),-rf*sin(t),color=red,thickness=2,>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-170.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Cabang biru (r \textgreater{} 0) dan cabang merah (r \textless{} 0) berputar saling melilit secara simetris dari titik pusat (0,0) dengan jarak antar putaran yang semakin rapat.
+
+\end{eulercomment}
+\eulersubheading{19. Gambarkan kurva strofoid siku-siku (Right Strophoid) yang memiliki simpul dan asimtot vertikal di x = 1:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+y^2 = \frac{x^2(1 + x)}{1 - x} \iff x(t) = \frac{t^2 - 1}{t^2 + 1}, \quad y(t) = \frac{t(t^2 - 1)}{t^2 + 1}
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(-3.5,3.5,1500); plot2d((t^2-1)/(t^2+1),t*(t^2-1)/(t^2+1),a=-1.3,b=1.3,c=-2.5,d=2.5,color=blue,thickness=2,grid=6,title="19. Right Strophoid"); plot2d([1,1],[-2.5,2.5],color=red,style="--",>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-171.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva biru membentuk simpul tertutup antara x = -1 dan x = 0, berpotongan tegak lurus dengan dirinya sendiri di (0,0), lalu kedua cabangnya mendekati garis asimtot vertikal merah x = 1.
+
+\end{eulercomment}
+\eulersubheading{20. Gambarkan kurva Sisoid Diokles (Cissoid of Diocles) beserta garis asimtot vertikalnya di x = 2:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+y^2 = \frac{x^3}{2a - x} \quad (\text{untuk } a = 1), \qquad \text{Asimtot: } x = 2
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(-2.2,2.2,1500); plot2d(2*t^2/(1+t^2),2*t^3/(1+t^2),a=-0.3,b=2.3,c=-3,d=3,color=green,thickness=2,grid=6,title="20. Cissoid of Diocles"); plot2d([2,2],[-3,3],color=red,style="--",>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-172.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva hijau memiliki titik lancip tajam (cusp) tepat di titik asal (0,0) dan membuka simetris ke atas dan bawah mendekati garis asimtot vertikal merah x = 2.
+
+\end{eulercomment}
+\eulersubheading{21. Gambarkan kurva Konkoid Nikomedes (Conchoid of Nicomedes) dengan jarak a = 1 dan b = 2:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+(x - a)^2(x^2 + y^2) = b^2 x^2 \quad (a = 1, \, b = 2)
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("(x-1)^2*(x^2+y^2)-4*x^2",a=-1.5,b=3.5,c=-3.5,d=3.5,level=0,contourcolor=blue,contourwidth=2,grid=6,title="21. Conchoid of Nicomedes"); plot2d([1,1],[-3.5,3.5],color=red,style="--",>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-173.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Karena b \textgreater{} a (2 \textgreater{} 1), kurva biru terbagi menjadi dua bagian di kiri dan kanan asimtot x = 1, di mana bagian kiri membentuk simpul tertutup dengan titik simpul di (0,0).
+
+\end{eulercomment}
+\eulersubheading{22. Gambarkan Oval Cassini untuk tiga kasus konstanta c (c < a, c = a, dan c > a) dengan titik fokus di (-1,0) dan (1,0):}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+(x^2 + y^2)^2 - 2a^2(x^2 - y^2) = c^4 - a^4 \quad (a = 1, \, c \in \{0.95, 1.0, 1.15\})
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("(x^2+y^2)^2-2*(x^2-y^2)-(0.95^4-1)",a=-1.8,b=1.8,c=-1.2,d=1.2,level=0,contourcolor=red,contourwidth=2,grid=6,title="22. Oval Cassini"); plot2d("(x^2+y^2)^2-2*(x^2-y^2)",level=0,contourcolor=black,contourwidth=2,>add); plot2d("(x^2+y^2)^2-2*(x^2-y^2)-(1.15^4-1)",level=0,contourcolor=blue,contourwidth=2,>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-174.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Untuk c = 0,95 (merah) kurva terpisah menjadi dua oval terpisah; untuk c = 1 (hitam) kurva menjadi Lemniskat Bernoulli; dan untuk c = 1,15 (biru) kurva menyatu membentuk satu oval berpinggang ramping.
+
+\end{eulercomment}
+\eulersubheading{23. Gambarkan kurva eliptik klasik dalam kriptografi (kurva Mordell / Weierstrass):}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+y^2 = x^3 - 3x + 3
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("y^2-(x^3-3*x+3)",a=-2.5,b=3.5,c=-4,d=4,level=0,contourcolor=blue,contourwidth=2,grid=6,title="23. Kurva Eliptik y^2=x^3-3x+3"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-175.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva biru simetris terhadap sumbu-x (karena suku y\textasciicircum{}2) dengan satu komponen mulus terbuka ke kanan di kuadran pertama dan keempat.
+
+\end{eulercomment}
+\eulersubheading{24. Gambarkan kurva eliptik dua komponen (memiliki oval tertutup dan cabang terbuka):}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+y^2 = x^3 - 4x + 1
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("y^2-(x^3-4*x+1)",a=-2.5,b=3.5,c=-4,d=4,level=0,contourcolor=red,contourwidth=2,grid=6,title="24. Kurva Eliptik Dua Komponen"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-176.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Karena persamaan x\textasciicircum{}3 - 4x + 1 = 0 memiliki tiga akar riil berbeda, grafik terpisah menjadi satu oval tertutup di sebelah kiri dan satu cabang terbuka di sebelah kanan.
+
+\end{eulercomment}
+\eulersubheading{25. Gambarkan kurva bikuadratik "Trott Curve" (kurva berderajat empat yang memiliki 28 garis singgung ganda riil):}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+144(x^4 + y^4) - 225(x^2 + y^2) + 350x^2 y^2 + 81 = 0
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("144*(x^4+y^4)-225*(x^2+y^2)+350*x^2*y^2+81",r=1.2,level=0,contourcolor=blue,contourwidth=2,grid=6,title="25. Trott Curve"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-177.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Plot implisit menghasilkan empat oval simetris identik di keempat kuadran yang saling berhadapan secara diagonal di sekitar titik asal (0,0).
+
+\end{eulercomment}
+\eulersubheading{26. Gambarkan kurva "Devil's Curve" (Kurva Iblis / Kurva Cramer):}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+y^4 - x^4 + a y^2 + b x^2 = 0 \quad (\text{untuk } a = -0.96, \, b = 1)
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("y^4-x^4-0.96*y^2+x^2",r=2,level=0,contourcolor=red,contourwidth=2,grid=6,title="26. Devil's Curve"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-178.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Grafik menampilkan figur angka delapan di bagian tengah yang diapit oleh dua cabang hiperbolik terbuka di sisi kiri dan kanan.
+
+\end{eulercomment}
+\eulersubheading{27. Gambarkan kurva "Bicorne" (Topi Sudut Dua / Cocked Hat Curve):}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+y^2(a^2 - x^2) = (x^2 + 2ay - a^2)^2 \quad (\text{untuk } a = 1)
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("y^2*(1-x^2)-(x^2+2*y-1)^2",r=1.3,level=0,contourcolor=blue,contourwidth=2,grid=6,title="27. Kurva Bicorne"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-179.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva biru membentuk bangun tertutup simetris terhadap sumbu-y dengan dua sudut lancip tajam di (-1, 0) dan (1, 0) yang menyerupai topi bicorn.
+
+\end{eulercomment}
+\eulersubheading{28. Gambarkan kurva "Teardrop" (Tetes Air Mata) dalam bentuk parametrik untuk 0 \le t \le 2\pi:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+x(t) = \cos t, \quad y(t) = \sin t \sin^2\left(\frac{t}{2}\right)
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,2*pi,1000); plot2d(cos(t),sin(t)*sin(t/2)^2,a=-1.2,b=1.2,c=-0.8,d=0.8,>filled,style="/",fillcolor=lightblue,color=blue,thickness=2,grid=6,title="28. Kurva Teardrop"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-180.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva biru berarsir membentuk tetesan air mata horizontal yang membulat di sisi kiri x = -1 dan meruncing tajam di ujung kanan (1, 0).
+
+\end{eulercomment}
+\eulersubheading{29. Gambarkan kurva "Bifolium" dalam koordinat polar untuk 0 \le \theta \le \pi:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+r(\theta) = a \sin\theta \cos^2\theta \quad (a = 4)
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,pi,1000); rbi=4*sin(t)*cos(t)^2; plot2d(rbi*cos(t),rbi*sin(t),a=-1.8,b=1.8,c=-0.2,d=1.8,>filled,style="\(\backslash\)",fillcolor=lightorange,color=red,thickness=2,grid=6,title="29. Kurva Bifolium"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-181.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva menghasilkan dua kelopak daun simetris di atas sumbu-x (kuadran I dan II) yang bertemu pada satu titik pangkal di (0,0).
+
+\end{eulercomment}
+\eulersubheading{30. Gambarkan kurva mawar tujuh kelopak (Seven-Leaved Rose) dalam koordinat polar untuk 0 \le \theta \le \pi:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+r(\theta) = \sin(7\theta)
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,pi,1500); r7=sin(7*t); plot2d(r7*cos(t),r7*sin(t),r=1.15,color=red,thickness=2,grid=6,title="30. Mawar Tujuh Kelopak"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-182.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Karena n = 7 adalah bilangan ganjil, seluruh 7 kelopak mawar terbentuk lengkap hanya dalam setengah putaran sudut [0, pi].
+
+\end{eulercomment}
+\eulersubheading{31. Gambarkan kurva "Superellipse" (Kurva Lame) dengan pangkat n = 4 (Squircle / Persegi Membulat) dan n = 0.5 (Astroid):}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+\left|\frac{x}{a}\right|^n + \left|\frac{y}{b}\right|^n = 1 \quad (a = b = 1, \, n \in \{4, 0.5\})
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("abs(x)^4+abs(y)^4-1",r=1.2,level=0,contourcolor=blue,contourwidth=2,grid=6,title="31. Superellipse (n=4 dan n=0.5)"); plot2d("abs(x)^0.5+abs(y)^0.5-1",level=0,contourcolor=red,contourwidth=2,>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-183.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva biru (n = 4) membentuk persegi dengan sudut membulat mulus (squircle), sedangkan kurva merah (n = 0,5) melengkung cekung ke dalam membentuk bintang berujung empat.
+
+\end{eulercomment}
+\eulersubheading{32. Gambarkan osilator teredam eksponensial beserta kedua kurva selubung amplitudonya pada selang [0, 4\pi]:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+y(t) = e^{-0.25t}\cos(3t), \qquad \text{Selubung: } y = \pm e^{-0.25t}
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("exp(-0.25*x)*cos(3*x)",a=0,b=4*pi,c=-1.1,d=1.1,color=blue,thickness=2,grid=6,title="32. Osilasi Teredam"); plot2d(["exp(-0.25*x)","-exp(-0.25*x)"],color=[red,red],style=["--","--"],>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-184.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Gelombang kosinus biru berosilasi dengan amplitudo yang terus mengecil secara eksponensial dan selalu menyinggung batas atas dan bawah selubung merah putus-putus.
+
+\end{eulercomment}
+\eulersubheading{33. Gambarkan fenomena layangan gelombang (Beat Phenomenon) hasil superposisi dua frekuensi berdekatan:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+y(t) = \cos(20t) + \cos(22t) = 2\cos(t)\cos(21t), \quad t \in [0, 2\pi]
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("cos(20*x)+cos(22*x)",a=0,b=2*pi,c=-2.2,d=2.2,<adaptive,n=4000,color=blue,grid=6,title="33. Fenomena Layangan Gelombang"); plot2d(["2*cos(x)","-2*cos(x)"],color=[red,red],style=["--","--"],>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-185.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Gelombang pembawa frekuensi tinggi (21 rad/s) termodulasi amplitudonya oleh selubung frekuensi rendah 2*cos(t) (merah), menghasilkan simpul pelayangan di t = pi/2 dan t = 3*pi/2.
+
+\end{eulercomment}
+\eulersubheading{34. Gambarkan potret fase (trajectory spiral menuju titik setimbang) dari sistem osilator harmonik teredam:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+x(t) = e^{-0.2t}\cos(2t), \quad y(t) = -e^{-0.2t}\left(0.2\cos(2t) + 2\sin(2t)\right), \quad t \in [0, 15]
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,15,1500); plot2d(exp(-0.2*t)*cos(2*t),-exp(-0.2*t)*(0.2*cos(2*t)+2*sin(2*t)),a=-1.2,b=1.2,c=-2.2,d=2.2,color=green,thickness=2,grid=6,title="34. Potret Fase Spiral Stabil"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-186.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Lintasan kurva berputar searah jarum jam membentuk spiral menyusut dari kondisi awal (1, -0.2) menuju titik setimbang stabil (fokus stabil) di titik asal (0,0).
+
+\end{eulercomment}
+\eulersubheading{35. Gambarkan fungsi tangga lantai (Floor Function) dan fungsi bagian pecahan (Sawtooth Wave) pada selang [-3, 3]:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+f(x) = \lfloor x \rfloor, \qquad g(x) = x - \lfloor x \rfloor
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("floor(x)",a=-3,b=3,c=-3.5,d=3.5,<adaptive,n=3000,color=blue,thickness=2,grid=6,title="35. Fungsi Floor dan Sawtooth"); plot2d("x-floor(x)",<adaptive,n=3000,color=red,>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-187.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva biru menampilkan anak tangga mendatar yang melompat naik setiap kelipatan bilangan bulat, sementara kurva merah membentuk gelombang gigi gergaji periodik pada rentang [0, 1).
+
+\end{eulercomment}
+\eulersubheading{36. Gambarkan kurva sigmoid logistik beserta turunan pertamanya (kurva laju pertumbuhan):}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+\sigma(x) = \frac{1}{1 + e^{-x}}, \qquad \sigma'(x) = \sigma(x)(1 - \sigma(x))
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d(["1/(1+exp(-x))","exp(-x)/(1+exp(-x))^2"],a=-6,b=6,c=-0.1,d=1.1,color=[blue,red],style=["-","--"],thickness=[2,2],grid=6,title="36. Fungsi Sigmoid Logistik"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-188.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva S biru meningkat mulus dari asimtot bawah y = 0 menuju asimtot atas y = 1 dengan titik belok di (0, 0.5), tepat saat kurva turunannya (merah) mencapai nilai puncak maksimum 0,25.
+
+\end{eulercomment}
+\eulersubheading{37. Gambarkan kurva "Kardioida Kompleks" (peta konformal f(z) = z^2 + z dari lingkaran satuan |z| = 1 dan lingkaran |z| = 0.7):}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+w(t) = z(t)^2 + z(t) = r^2 e^{i 2t} + r e^{it}, \quad r \in \{1, 0.7\}, \, t \in [0, 2\pi]
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>t=linspace(0,2*pi,1000); z1=exp(I*t); z2=0.7*exp(I*t); plot2d(z1^2+z1,r=2.2,color=blue,thickness=2,grid=6,title="37. Peta Konformal w = z^2 + z"); plot2d(z2^2+z2,color=red,style="--",thickness=2,>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-189.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Transformasi bilangan kompleks w = z\textasciicircum{}2 + z memetakan lingkaran satuan \textbar{}z\textbar{} = 1 menjadi kurva kardioida biru berujung lancip di (-0.25, 0), sedangkan lingkaran dalam \textbar{}z\textbar{} = 0,7 dipetakan menjadi kurva oval mulus berwarna merah.
+
+\end{eulercomment}
+\eulersubheading{38. Gambarkan kurva pangkat x^x pada selang (0, 1.5] dan tandai titik minimum globalnya di x = 1/e:}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+f(x) = x^x, \qquad \text{Minimum di } x = e^{-1} \approx 0.3679, \; y = e^{-1/e} \approx 0.6922
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^x",a=0.001,b=1.5,c=0.5,d=1.9,color=blue,thickness=2,grid=6,title="38. Grafik y = x^x"); plot2d([1/E],[(1/E)^(1/E)],>points,style="o#",color=red,>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-190.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Kurva biru turun dari nilai limit 1 saat x -\textgreater{} 0\textasciicircum{}+ hingga mencapai titik minimum global berwarna merah di (0.3679, 0.6922), kemudian naik tajam melewati (1, 1).
+
+\end{eulercomment}
+\eulersubheading{39. Gambarkan daerah himpunan penyelesaian sistem pertidaksamaan kuadrat-linear (irisan cakram dan setengah bidang):}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+\begin{cases} x^2 + y^2 \le 4 \\ y \ge x - 1 \end{cases}
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("max(x^2+y^2-4,x-1-y)",r=2.5,level=[-5;0],style="/",color=green,grid=6,title="39. Daerah Irisan Pertidaksamaan"); plot2d("x^2+y^2-4",level=0,contourcolor=blue,contourwidth=2,>add); plot2d("x-1",color=red,thickness=2,>add):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-191.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Wilayah terarsir hijau menunjukkan daerah di dalam lingkaran biru x\textasciicircum{}2 + y\textasciicircum{}2 = 4 yang sekaligus berada di atas garis lurus merah y = x - 1.
+
+\end{eulercomment}
+\eulersubheading{40. Gambarkan jaringan kurva tingkat (kontur ketinggian) fungsi pelana (hyperbolic paraboloid / fungsi harmonik):}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerformula}
+\[
+f(x, y) = x^2 - y^2 = c, \quad c \in \{-2, -1.5, \dots, 2\}
+\]
+\end{eulerformula}
+\begin{eulercomment}
+\end{eulercomment}
+\begin{eulerprompt}
+>plot2d("x^2-y^2",r=2,level=-2:0.5:2,>hue,>spectral,n=150,grid=6,title="40. Kurva Kontur Titik Pelana"):
+\end{eulerprompt}
+\eulerimg{27}{images/TugasAplikom4Anas25030630037-192.png}
+\begin{eulercomment}
+Penjelasan Hasil Output:
+Garis-garis kontur membentuk keluarga hiperbola ortogonal di keempat sektor bidang dengan dua garis asimtot diagonal y = x dan y = -x yang berpotongan tegak lurus di titik pelana (0,0).
+\end{eulercomment}
+\end{eulernotebook}
+\end{document}
